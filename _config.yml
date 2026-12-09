@@ -4,13 +4,11 @@ url: "https://tomlukavec.github.io"
 baseurl: ""
 permalink: ':title/'
 lang: en # výchozí jazyk; česky psaný příspěvek si dá do front matter "lang: cs"
-site-twitter: # if your site has a twitter account, enter it here
 
 # Author Settings
 author: Tomáš Lukavec
 author-img: fotka.jpg
-about-author: Digital Data Analyst
-social-twitter: TomLuk739
+about-author: Analytics Engineer
 social-instagram: tom.lukavec
 social-linkedin: tomlukavec
 # E-mail is split so the full address never appears in the HTML; JS assembles the mailto link in the browser
