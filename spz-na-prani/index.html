@@ -36,7 +36,7 @@
   <meta content="cs_CZ" property="og:locale:alternate" />
   <meta content="article" property="og:type" />
   <meta content="https://tomlukavec.github.io/spz-na-prani/" property="og:url" />
-  <meta content="https://tomlukavec.github.io/assets/img/spz-cover-night.jpg" property="og:image" />
+  <meta content="https://tomlukavec.github.io/assets/img/spz-cover-svickova.jpg" property="og:image" />
 
   <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=4" type="image/x-icon" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png?v=4" />
@@ -84,7 +84,7 @@
       <a class="back-link rise" style="--i:0" href="/#writing"><span data-lang="en">← All posts</span><span data-lang="cs" lang="cs" hidden>← Všechny články</span></a>
       <h1 class="display page-title article-title rise" style="--i:1"><span data-lang="en">Custom License Plates: What Czechs Put on Their Cars</span><span data-lang="cs" lang="cs" hidden>Značky na přání: co si Češi píšou na auta</span></h1>
       <span class="hairline rise" style="--i:2" aria-hidden="true"></span>
-      <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-08-23">23 August 2026</time><span class="sep">·</span>4 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno <time datetime="2026-08-23">23. srpna 2026</time><span class="sep">·</span>4 min čtení</span></p>
+      <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-08-23">23 August 2026</time><span class="sep">·</span>3 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno <time datetime="2026-08-23">23. srpna 2026</time><span class="sep">·</span>3 min čtení</span></p>
     </div>
   </header>
 
@@ -97,24 +97,29 @@
             <button type="button" class="lang-option" data-set-lang="cs" aria-pressed="false" title="Čeština" lang="cs">CZ</button>
           </div>
           <figure class="article-cover">
-            <img src="/assets/img/spz-cover-night.jpg" alt="FERRAR1 license plate in front of a night highway with light trails" width="2400" height="1260" />
+            <img src="/assets/img/spz-cover-svickova.jpg" alt="SVICK0VA license plate in front of a night highway with light trails" width="2400" height="1260" />
           </figure>
           <div class="article-content" data-lang="en">
-            <figure class="plate-hero">
-              <span class="plate plate--xl">SVICK0VA</span>
-              <figcaption>Škoda Rapid, Vrchlabí</figcaption>
-            </figure>
+            <p class="article-lead">In Vrchlabí, a small town under the Krkonoše mountains, a Škoda Rapid carries a Czech Sunday lunch on its bumper: <span class="nobr"><span class="plate">SVICK0VA</span>,</span> beef in cream sauce. Since 2016, anyone in Czechia can buy their own text for a license plate. I pulled every single one from open data and built a pipeline and a dashboard to find out what Czechs write on their cars. Spoiler: lots of Ferraris that aren’t Ferraris.</p>
 
-            <p class="article-lead">In the mountain town of Vrchlabí, a Škoda Rapid drives around with the plate <span class="nobr"><span class="plate">SVICK0VA</span>:</span> <em>svíčková</em>, beef in cream sauce with dumplings and the Czech Sunday lunch. Why a zero instead of an O? Because O is banned on Czech custom plates, along with G, Q and W. Czech drivers have been able to buy their own text for a license plate since January 2016, and ten years later there are 54,392 of them. The Ministry of Transport publishes every single one as open data, so I built a data pipeline and a dashboard on top of it. Here are the highlights. The rest is waiting in the report.</p>
+            <ul class="stat-row">
+              <li><strong>54,392</strong><span>custom plates since 2016</span></li>
+              <li><strong>0</strong><span>the most common character</span></li>
+              <li><strong>5:08</strong><span>a.m., the very first one</span></li>
+            </ul>
 
             <p class="article-cta">
               <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Open the dashboard <span class="button-arrow" aria-hidden="true">↗</span></a>
               <a class="text-link" href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">Code on GitHub ↗</a>
             </p>
 
-            <h2 id="en-ferrari">A Ferrari on a microcar</h2>
+            <h2 id="en-first">Monday, 5:08 a.m.</h2>
 
-            <p>The text on the plate often has nothing to do with the car underneath. <span class="plate">FERRAR1</span> rides on an Aixam microcar, <span class="plate">FERRARI8</span> on a Ford Transit van and <span class="plate">3TRABANT</span> on a Tesla Model 3. For the record, 424 real Ferraris carry a custom plate, and so do 22 actual Trabants.</p>
+            <p>4 January 2016, Lanškroun. The country’s first custom plate goes to a Cadillac Escalade: <span class="nobr"><span class="plate">111DAVA1</span>.</span> Sixteen minutes later someone grabs <span class="plate">11111111</span> for an Audi A8, and it is still on the road today. By the end of the day there are 960 of them.</p>
+
+            <h2 id="en-ferrari">Dream car, real car</h2>
+
+            <p>The plate rarely matches the car. <span class="plate">FERRAR1</span> rides on an Aixam microcar, <span class="plate">3TRABANT</span> on a Tesla and <span class="plate">N0TTESLA</span> on a Smart. Meanwhile, 424 real Ferraris have a custom plate too.</p>
 
             <ul class="plate-gallery" aria-label="Plates from the registry">
               <li><span class="plate plate--lg">FERRAR1</span><span class="plate-note">Aixam S8 microcar</span></li>
@@ -124,44 +129,78 @@
               <li><span class="plate plate--lg">EP0RSCHE</span><span class="plate-note">Škoda Octavia</span></li>
               <li><span class="plate plate--lg">666EDDIE</span><span class="plate-note">Mercedes-AMG G 63</span></li>
               <li><span class="plate plate--lg">1MRSTEAK</span><span class="plate-note">BMW M340i</span></li>
-              <li><span class="plate plate--lg">NA1PIV0</span><span class="plate-note">Jincheng motorcycle, “for just one beer”</span></li>
+              <li><span class="plate plate--lg">NA1PIV0</span><span class="plate-note">Jincheng motorcycle</span></li>
             </ul>
 
-            <h2 id="en-zero">Zero is the most popular letter</h2>
+            <h2 id="en-zero">Zero is the new O</h2>
 
-            <p>G, O, Q and W are banned, so Czechs improvise: <span class="nobr"><span class="plate">B0SS</span>,</span> <span class="nobr"><span class="plate">M0T0R</span>,</span> <span class="nobr"><span class="plate">SVICK0VA</span>.</span> That makes zero the most common character in the whole registry. It appears 51,472 times, while the top letter, A, shows up only 30,092 times. And because W is banned, not one of the 5,441 BMW owners with a custom plate can actually put BMW on it.</p>
+            <p>G, O, Q and W are banned, so Czechs improvise: <span class="plate">B0SS</span>, <span class="nobr"><span class="plate">M0T0R</span>.</span> Zero ends up as the most common character in the whole registry, 51,472 times, far ahead of A. And with W off the table, not one of the 5,441 BMW owners with a custom plate can write BMW on it.</p>
 
-            <h2 id="en-devil">The devil drives a BMW</h2>
+            <h2 id="en-duels">Love, hell and beer</h2>
 
-            <p>LOVE beats HELL 125 to 78, but DEVIL beats ANGEL 58 to 24, and its car of choice is a BMW. The most common word of all is AUTO (Czech for car, 175 plates), followed by BEAST, BLACK and REBEL. PIVO beats VINO (beer vs. wine) 21 to 15, and DOG beats KOCKA (cat) 16 to 8. The most popular name is Pavel (87), ahead of Tomáš (72) and Petr (69). The first woman’s name, Jana, only turns up in eleventh place. And 1,137 plates carry a 666.</p>
+            <p>Put words head to head and the national character shows:</p>
 
-            <h2 id="en-lanskroun">Monday, 5:08 a.m., Lanškroun</h2>
+            <ul class="duels" aria-label="Word battles">
+              <li><span class="plate plate--lg">LOVE</span><b>125<span aria-hidden="true">:</span><span class="sr-only"> to </span>78</b><span class="plate plate--lg">HELL</span></li>
+              <li><span class="plate plate--lg">DEVIL</span><b>58<span aria-hidden="true">:</span><span class="sr-only"> to </span>24</b><span class="plate plate--lg">ANGEL</span></li>
+              <li><span class="plate plate--lg">PIVO</span><b>21<span aria-hidden="true">:</span><span class="sr-only"> to </span>15</b><span class="plate plate--lg">VINO</span></li>
+              <li><span class="plate plate--lg">DOG</span><b>16<span aria-hidden="true">:</span><span class="sr-only"> to </span>8</b><span class="plate plate--lg">KOCKA</span></li>
+            </ul>
 
-            <p>That is when the era of custom plates began. The very first reservation with a car attached was <span class="nobr"><span class="plate">111DAVA1</span>,</span> for a Cadillac Escalade. Sixteen minutes later came <span class="plate">11111111</span> on an Audi A8, and it is still on the road. 960 plates were reserved on day one, and 353 plates from that first week are still on the same car today. All ten plates made of eight identical digits, from <span class="plate">00000000</span> to <span class="nobr"><span class="plate">99999999</span>,</span> are taken, and four of them were issued in the small town of Litvínov.</p>
+            <p>The devil, by the way, drives a BMW more often than anything else.</p>
 
-            <h2 id="en-mustang">More Mustangs than Audi Q7s</h2>
+            <h2 id="en-business">Ego or business?</h2>
 
-            <p>Almost 600 Ford Mustangs have a custom plate, half as many again as Audi Q7s. Mercedes-Benz and BMW both have more custom plates than Škoda, the home brand, and premium brands account for 40.5% of plates with a known car. Often it is about business rather than ego, though. Buses in Uherský Brod run as <span class="plate">B0B0BUS0</span> through <span class="nobr"><span class="plate">B0B0BUS9</span>,</span> <span class="plate">AUT0BLAU</span> in Kladno went through 28 cars as a dealership’s demo plate, and in a Brno company fleet from <span class="plate">ESSENS00</span> to <span class="plate">ESSENS09</span> a Lamborghini and a Rolls-Royce turn up among the BMWs.</p>
+            <p>Almost 600 Ford Mustangs wear a custom plate, half as many again as Audi Q7s. But plenty of plates work for a living: buses in Uherský Brod run as <span class="plate">B0B0BUS0</span> to <span class="nobr"><span class="plate">B0B0BUS9</span>,</span> and the dealer plate <span class="plate">AUT0BLAU</span> has been through 28 cars.</p>
 
-            <h2 id="en-calendar">Mondays, Wednesdays and May</h2>
+            <h2 id="en-yours">Is yours still free?</h2>
 
-            <p>Reservations follow office hours. Mondays and Wednesdays, the long office days in Czechia, see three quarters more reservations than Tuesdays and Thursdays, and weekends see almost none. May is the busiest month and December the quietest, so a custom plate is not much of a Christmas present. Prague makes you wait the longest (a median of 16 days), Olomouc and Příbram the shortest (7 days). And demand keeps growing: from 3,030 new reservations in 2016 to 9,459 in 2025, without a single down year.</p>
-
-            <p><img src="/assets/img/spz-rezervace.png" alt="New custom plate reservations per month, 2016 to 2026" /></p>
-
-            <h2 id="en-yours">Is yours still available?</h2>
-
-            <p>Type your own text into the dashboard and it checks whether it would pass: length, banned letters, and whether someone already has it. The <em>Hall of Fame</em> has a gallery of oddities by theme, more word battles and a series detector, and <em>Regions and offices</em> shows where you get your plate fastest. The dashboard is in Czech, but the plates speak for themselves.</p>
+            <p>Type any text into the dashboard and it tells you whether it would pass and whether someone already has it. Then dig into the Hall of Fame, more word battles, a series detector and the offices where you get your plate fastest. The dashboard is in Czech, but the plates speak for themselves.</p>
 
             <p class="article-cta">
-              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Try it in the dashboard <span class="button-arrow" aria-hidden="true">↗</span></a>
+              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Check your plate <span class="button-arrow" aria-hidden="true">↗</span></a>
             </p>
 
             <h2 id="en-stack">How it is built</h2>
 
-            <pre class="pipeline"><code>Transport Portal → Mage.ai → BigQuery → dbt → Streamlit</code></pre>
+            <figure class="flow" aria-label="Pipeline: Transport Portal, Mage.ai and dbt on a VPS, BigQuery, Streamlit">
+              <div class="flow-step flow-step--src">
+                <span class="flow-kicker">Source</span>
+                <strong>Transport Portal</strong>
+                <span class="flow-note">Open data CSV, updated daily</span>
+              </div>
+              <div class="flow-group">
+                <span class="flow-group-label">VPS · Docker</span>
+                <div class="flow-step flow-step--de">
+                  <span class="flow-kicker">Orchestration</span>
+                  <strong>Mage.ai</strong>
+                  <span class="flow-note">Daily trigger, extract and load</span>
+                </div>
+                <div class="flow-step flow-step--ae">
+                  <span class="flow-kicker">Transform</span>
+                  <strong>dbt</strong>
+                  <span class="flow-note">SQL models and tests</span>
+                </div>
+              </div>
+              <div class="flow-step flow-step--da">
+                <span class="flow-kicker">Warehouse</span>
+                <strong>BigQuery</strong>
+                <span class="flow-layers"><i>raw</i><i>staging</i><i>marts</i></span>
+              </div>
+              <div class="flow-step flow-step--ds">
+                <span class="flow-kicker">Dashboard</span>
+                <strong>Streamlit</strong>
+                <span class="flow-note">Streamlit Cloud, 6 h cache</span>
+              </div>
+            </figure>
 
-            <p>Mage.ai loads the CSV from the Czech Transport Portal into BigQuery, dbt builds a typed staging layer and a deduplicated marts layer on top of it (medallion architecture), and Streamlit presents the result. The data has 91 thousand rows and would fit in Excel. The point of the stack is elsewhere: every transformation is versioned in git and testable, and the whole thing reruns with one command. The layers, the data quality checks and the dashboard’s visual system are described in the <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README on GitHub</a>.</p>
+            <ul class="flow-list">
+              <li><strong>Orchestration (Mage.ai on a VPS):</strong> every morning a Mage trigger downloads the CSV, retries up to three times and refuses to overwrite the raw table if the row count drops by more than 10%.</li>
+              <li><strong>Warehouse (BigQuery):</strong> raw keeps the file as it came, staging types and cleans it, marts turns the history into one row per plate.</li>
+              <li><strong>Transform (dbt):</strong> SQL models with tests, versioned in git, running in the same Mage pipeline right after the load.</li>
+              <li><strong>Dashboard (Streamlit Cloud):</strong> reads BigQuery directly with a 6 hour cache and falls back to a snapshot if the warehouse is down.</li>
+              <li><strong>Why all this for 91k rows?</strong> It would fit in Excel. The point is a pipeline that refreshes itself, is tested and can be rerun any time. Details are in the <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README on GitHub</a>.</li>
+            </ul>
 
             <hr />
 
@@ -173,24 +212,29 @@
             </footer>
           </div>
           <div class="article-content" data-lang="cs" lang="cs" hidden>
-            <figure class="plate-hero">
-              <span class="plate plate--xl">SVICK0VA</span>
-              <figcaption>Škoda Rapid, Vrchlabí</figcaption>
-            </figure>
+            <p class="article-lead">Ve Vrchlabí pod Krkonošemi jezdí Škoda Rapid, která má na nárazníku nedělní oběd: <span class="nobr"><span class="plate">SVICK0VA</span>.</span> Od roku 2016 si u nás může kdokoli koupit vlastní text na SPZ. Stáhl jsem z otevřených dat úplně všechny a postavil nad nimi pipeline a dashboard, abych zjistil, co si Češi píšou na auta. Prozradím jen tolik: hodně Ferrari, která nejsou Ferrari.</p>
 
-            <p class="article-lead">Ve Vrchlabí jezdí Škoda Rapid se značkou <span class="nobr"><span class="plate">SVICK0VA</span>.</span> Proč nula místo O? Protože O je na značkách na přání zakázané, stejně jako G, Q a W. Od ledna 2016 si u nás řidič může koupit vlastní text na tabulku a za deset let jich vzniklo 54&nbsp;392. Ministerstvo dopravy je všechny zveřejňuje jako otevřená data, tak jsem nad nimi postavil datovou pipeline a dashboard. Tady je výběr toho nejlepšího, zbytek čeká v reportu.</p>
+            <ul class="stat-row">
+              <li><strong>54&nbsp;392</strong><span>značek na přání od roku 2016</span></li>
+              <li><strong>0</strong><span>nejčastější znak</span></li>
+              <li><strong>5:08</strong><span>ráno, ta úplně první</span></li>
+            </ul>
 
             <p class="article-cta">
               <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Otevřít dashboard <span class="button-arrow" aria-hidden="true">↗</span></a>
               <a class="text-link" href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">Kód na GitHubu ↗</a>
             </p>
 
-            <h2 id="cs-ferrari">Ferrari na mikroautu</h2>
+            <h2 id="cs-prvni">Pondělí, 5:08 ráno</h2>
 
-            <p>Text na tabulce s autem pod ní často nemá nic společného. <span class="plate">FERRAR1</span> jezdí na mikroautu Aixam, <span class="plate">FERRARI8</span> na dodávce Ford Transit a <span class="plate">3TRABANT</span> na Tesle Model 3. Pro pořádek: skutečných Ferrari má značku na přání 424, opravdových Trabantů 22.</p>
+            <p>4. ledna 2016, Lanškroun. První značka na přání v zemi patří Cadillacu Escalade: <span class="nobr"><span class="plate">111DAVA1</span>.</span> O šestnáct minut později si někdo zabere <span class="plate">11111111</span> pro Audi A8 a ta jezdí dodnes. Do konce dne je jich 960.</p>
+
+            <h2 id="cs-ferrari">Auto snů, auto reality</h2>
+
+            <p>Text na tabulce s autem často nesouvisí. <span class="plate">FERRAR1</span> jezdí na mikroautu Aixam, <span class="plate">3TRABANT</span> na Tesle a <span class="plate">N0TTESLA</span> na Smartu. Skutečných Ferrari se značkou na přání je přitom 424.</p>
 
             <ul class="plate-gallery" aria-label="Ukázky značek z registru">
-              <li><span class="plate plate--lg">FERRAR1</span><span class="plate-note">Aixam S8, mikroauto</span></li>
+              <li><span class="plate plate--lg">FERRAR1</span><span class="plate-note">mikroauto Aixam S8</span></li>
               <li><span class="plate plate--lg">FERRARI8</span><span class="plate-note">Ford Transit</span></li>
               <li><span class="plate plate--lg">3TRABANT</span><span class="plate-note">Tesla Model 3</span></li>
               <li><span class="plate plate--lg">N0TTESLA</span><span class="plate-note">Smart Fortwo</span></li>
@@ -200,41 +244,75 @@
               <li><span class="plate plate--lg">NA1PIV0</span><span class="plate-note">motorka Jincheng</span></li>
             </ul>
 
-            <h2 id="cs-nula">Nula je nejčastější písmeno</h2>
+            <h2 id="cs-nula">Nula je nové O</h2>
 
-            <p>Písmena G, O, Q a W jsou zakázaná, a tak Češi improvizují: <span class="nobr"><span class="plate">B0SS</span>,</span> <span class="nobr"><span class="plate">M0T0R</span>,</span> <span class="nobr"><span class="plate">SVICK0VA</span>.</span> Nula se díky tomu stala nejčastějším znakem celého registru. Objeví se 51&nbsp;472krát, zatímco nejsilnější písmeno A jen 30&nbsp;092krát. A protože je zakázané W, nikdo z 5&nbsp;441 majitelů BMW se značkou na přání si na ni nenapíše BMW.</p>
+            <p>G, O, Q a W jsou zakázané, a tak Češi improvizují: <span class="plate">B0SS</span>, <span class="nobr"><span class="plate">M0T0R</span>.</span> Nula se stala nejčastějším znakem celého registru, 51&nbsp;472 výskytů, daleko před písmenem A. A protože chybí W, nikdo z 5&nbsp;441 majitelů BMW si na značku nenapíše BMW.</p>
 
-            <h2 id="cs-dabel">Ďábel jezdí v BMW</h2>
+            <h2 id="cs-souboje">Láska, peklo a pivo</h2>
 
-            <p>LOVE vede nad HELL 125&nbsp;:&nbsp;78, jenže DEVIL poráží ANGEL 58&nbsp;:&nbsp;24 a nejčastěji jezdí na BMW. Úplně nejčastější slovo je AUTO (175 značek), za ním BEAST, BLACK a REBEL. Pivo vede nad vínem 21&nbsp;:&nbsp;15, pes (DOG) nad kočkou (KOCKA) 16&nbsp;:&nbsp;8. Ze jmen je nejčastější Pavel (87) před Tomášem (72) a Petrem (69), první ženské jméno, Jana, přijde až na jedenáctém místě. A trojici 666 nese 1&nbsp;137 značek.</p>
+            <p>Postavte slova proti sobě a ukáže se národní povaha:</p>
 
-            <h2 id="cs-lanskroun">Pondělí, 5:08 ráno, Lanškroun</h2>
+            <ul class="duels" aria-label="Souboje slov">
+              <li><span class="plate plate--lg">LOVE</span><b>125<span aria-hidden="true">:</span><span class="sr-only"> ku </span>78</b><span class="plate plate--lg">HELL</span></li>
+              <li><span class="plate plate--lg">DEVIL</span><b>58<span aria-hidden="true">:</span><span class="sr-only"> ku </span>24</b><span class="plate plate--lg">ANGEL</span></li>
+              <li><span class="plate plate--lg">PIVO</span><b>21<span aria-hidden="true">:</span><span class="sr-only"> ku </span>15</b><span class="plate plate--lg">VINO</span></li>
+              <li><span class="plate plate--lg">DOG</span><b>16<span aria-hidden="true">:</span><span class="sr-only"> ku </span>8</b><span class="plate plate--lg">KOCKA</span></li>
+            </ul>
 
-            <p>Tehdy začala éra značek na přání. Úplně první rezervace s autem byla <span class="plate">111DAVA1</span> pro Cadillac Escalade. O šestnáct minut později přibyla <span class="plate">11111111</span> na Audi A8 a ta jezdí dodnes. Za první den vzniklo 960 rezervací a 353 značek z prvního týdne je pořád na stejném autě. Všech deset značek z osmi stejných číslic, od <span class="plate">00000000</span> po <span class="nobr"><span class="plate">99999999</span>,</span> už má majitele a čtyři z nich vydal Litvínov.</p>
+            <p>Mimochodem, ďábel jezdí nejčastěji v BMW.</p>
 
-            <h2 id="cs-mustang">Víc Mustangů než Audi Q7</h2>
+            <h2 id="cs-byznys">Ego, nebo byznys?</h2>
 
-            <p>Fordů Mustang se značkou na přání je skoro 600, o polovinu víc než Audi Q7. Mercedes-Benz i BMW mají značek na přání víc než domácí Škoda a prémiové značky aut drží 40,5&nbsp;% značek s přiřazeným autem. Často ale nejde o ego, ale o byznys. Autobusy v Uherském Brodě jezdí se sérií <span class="plate">B0B0BUS0</span> až <span class="nobr"><span class="plate">B0B0BUS9</span>,</span> kladenská <span class="plate">AUT0BLAU</span> vystřídala jako předváděcí značka autosalonu 28 vozidel a v brněnské flotile <span class="plate">ESSENS00</span> až <span class="plate">ESSENS09</span> se mezi BMW mihne Lamborghini i Rolls-Royce.</p>
-
-            <h2 id="cs-kalendar">Pondělí, středa a květen</h2>
-
-            <p>Rezervace kopírují úřední hodiny. V pondělí a ve středu jich vzniká o tři čtvrtiny víc než v úterý a ve čtvrtek, o víkendu skoro žádná. Nejvíc se rezervuje v květnu, nejméně v prosinci, takže pod stromeček se značka na přání moc nedává. Nejdéle se na ni čeká v Praze (medián 16 dní), nejkratší dobu v Olomouci a Příbrami (7 dní). A zájem roste: z 3&nbsp;030 nových rezervací v roce 2016 na 9&nbsp;459 v roce 2025, bez jediného roku poklesu.</p>
-
-            <p><img src="/assets/img/spz-rezervace.png" alt="Nové rezervace značek na přání po měsících, 2016 až 2026" /></p>
+            <p>Fordů Mustang se značkou na přání je skoro 600, o polovinu víc než Audi Q7. Spousta značek ale vydělává: autobusy v Uherském Brodě jezdí jako <span class="plate">B0B0BUS0</span> až <span class="nobr"><span class="plate">B0B0BUS9</span>.</span> Předváděcí <span class="plate">AUT0BLAU</span> vystřídala 28 aut.</p>
 
             <h2 id="cs-volna">Je ta vaše ještě volná?</h2>
 
-            <p>V dashboardu napíšete vlastní text a aplikace zkontroluje, jestli by prošel: délku, zakázaná písmena i to, jestli už ho někdo nemá. Na <em>Síni slávy</em> čeká galerie kuriozit podle témat, další souboje slov a detektor sérií, <em>Regiony a úřady</em> ukážou, kde se značka vyřídí nejrychleji.</p>
+            <p>Napište do dashboardu libovolný text a dozvíte se, jestli by prošel a jestli už ho někdo nemá. Pak projděte Síň slávy, další souboje slov, detektor sérií a úřady, kde se značka vyřídí nejrychleji.</p>
 
             <p class="article-cta">
-              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Vyzkoušet v dashboardu <span class="button-arrow" aria-hidden="true">↗</span></a>
+              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Zkontrolovat svou značku <span class="button-arrow" aria-hidden="true">↗</span></a>
             </p>
 
             <h2 id="cs-stack">Jak je to postavené</h2>
 
-            <pre class="pipeline"><code>Portál dopravy → Mage.ai → BigQuery → dbt → Streamlit</code></pre>
+            <figure class="flow" aria-label="Pipeline: Portál dopravy, Mage.ai a dbt na VPS, BigQuery, Streamlit">
+              <div class="flow-step flow-step--src">
+                <span class="flow-kicker">Zdroj</span>
+                <strong>Portál dopravy</strong>
+                <span class="flow-note">CSV z otevřených dat, denně</span>
+              </div>
+              <div class="flow-group">
+                <span class="flow-group-label">VPS · Docker</span>
+                <div class="flow-step flow-step--de">
+                  <span class="flow-kicker">Orchestrace</span>
+                  <strong>Mage.ai</strong>
+                  <span class="flow-note">Denní trigger, stažení a nahrání</span>
+                </div>
+                <div class="flow-step flow-step--ae">
+                  <span class="flow-kicker">Transformace</span>
+                  <strong>dbt</strong>
+                  <span class="flow-note">SQL modely a testy</span>
+                </div>
+              </div>
+              <div class="flow-step flow-step--da">
+                <span class="flow-kicker">Sklad dat</span>
+                <strong>BigQuery</strong>
+                <span class="flow-layers"><i>raw</i><i>staging</i><i>marts</i></span>
+              </div>
+              <div class="flow-step flow-step--ds">
+                <span class="flow-kicker">Dashboard</span>
+                <strong>Streamlit</strong>
+                <span class="flow-note">Streamlit Cloud, cache 6 h</span>
+              </div>
+            </figure>
 
-            <p>Mage.ai stáhne CSV z Portálu dopravy do BigQuery, dbt z něj postaví typovaný staging a deduplikovanou marts vrstvu (medailonová architektura) a Streamlit to celé prezentuje. Data mají 91 tisíc řádků a vešla by se do Excelu. Smysl stacku je jinde: transformace jsou verzované v gitu, testovatelné a celé to jde spustit znovu jedním příkazem. Detaily o vrstvách, kontrolách datové kvality a vizuálním systému dashboardu jsou v <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README na GitHubu</a>.</p>
+            <ul class="flow-list">
+              <li><strong>Orchestrace (Mage.ai na VPS):</strong> každé ráno trigger stáhne CSV, při chybě to zkusí až třikrát a RAW tabulku nepřepíše, když počet řádků spadne o víc než 10&nbsp;%.</li>
+              <li><strong>Sklad dat (BigQuery):</strong> raw drží soubor tak, jak přišel, staging ho otypuje a vyčistí, marts z historie udělá jeden řádek na značku.</li>
+              <li><strong>Transformace (dbt):</strong> SQL modely s testy, verzované v gitu, běží ve stejné Mage pipeline hned po nahrání dat.</li>
+              <li><strong>Dashboard (Streamlit Cloud):</strong> čte BigQuery napřímo s 6hodinovou cache, a když je sklad nedostupný, přepne na uložený snímek.</li>
+              <li><strong>Proč tolik techniky na 91 tisíc řádků?</strong> Vešlo by se to do Excelu. Jde o pipeline, která se obnovuje sama, je otestovaná a dá se kdykoli spustit znovu. Detaily jsou v <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README na GitHubu</a>.</li>
+            </ul>
 
             <hr />
 
