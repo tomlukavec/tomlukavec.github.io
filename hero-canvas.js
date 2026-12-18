@@ -167,7 +167,7 @@
   }
 
   // 5. Background field: digital rain of tiny pixel 0s and 1s falling straight
-  //    down, nebula glow, bright stars, shooting stars and a cheap bloom pass.
+  //    down, nebula glow, bright stars and a cheap bloom pass.
   var field = document.querySelector(".field");
   var canvas = field && field.querySelector("canvas");
   var ctx = canvas && canvas.getContext("2d");
@@ -207,22 +207,10 @@
   var batches = [];
   for (var k = 0; k < COLOR_BUCKETS * ALPHA_LEVELS; k++) batches.push([]);
 
-  // band geometry, relative to the main radius R
-  var BANDS = [
-    { r: 1, w: 0.44, twist: 1.5, tx: 1.06, tz: -0.42, spin: 0.05, share: 0.58, alpha: 1, hue: 0 },
-    { r: 1.6, w: 0.11, twist: 0.5, tx: 1.34, tz: 0.38, spin: -0.032, share: 0.17, alpha: 0.75, hue: 0.45 },
-    // small fast inner ring, tilted the other way
-    { r: 0.56, w: 0.16, twist: 1, tx: 0.62, tz: 0.95, spin: 0.085, share: 0.13, alpha: 0.85, hue: 0.7 },
-    // wide faint outer sheet that fills the rest of the screen with colour
-    { r: 2.25, w: 0.62, twist: 0.8, tx: 1.2, tz: -0.1, spin: 0.018, share: 0.12, alpha: 0.55, hue: 0.2 }
-  ];
-
   var rain = [];
   // a dense field; weak devices get thinned out after the first frames (see frame())
   var densityScale = 1, costSum = 0, costN = 0, warm = 0, measuring = true;
   var orbs = [];
-  var meteors = [];
-  var nextMeteor = 3;
 
   // Bloom: the frame is shrunk to a small canvas and drawn back blurred
   var bloomH = document.createElement("canvas");
@@ -248,8 +236,13 @@
     ["n8n", "var(--neon-magenta)"],
     ["Google Data Studio", "var(--role-ae)"]
   ];
+  // the labels drift down with the rain, slower so they stay readable,
+  // in lanes beside the hero text (left and right, taking turns)
+  function laneX(i) {
+    return (i % 2 ? 0.66 + Math.random() * 0.26 : 0.04 + Math.random() * 0.24);
+  }
   var NODES = NODE_NAMES.map(function (n, i) {
-    return { name: n[0], role: n[1], u: 0.35 + (i / NODE_NAMES.length) * TAU };
+    return { name: n[0], role: n[1], fx: laneX(i), fy: (i + Math.random() * 0.6) / NODE_NAMES.length, v: 34 + Math.random() * 22 };
   });
   var NOTE_NODE = 3;
   var labelsHidden = false;
@@ -471,43 +464,6 @@
       ctx.drawImage(glowSprite(cl[3], 0.22, false), gx0 - gr, gy0 - gr, gr * 2, gr * 2);
     }
 
-    // Band geometry: only the floating labels still ride on the main band
-    var geo = BANDS.map(function (bd) {
-      var spin = time * bd.spin;
-      var tx = bd.tx + pointer.ny * 0.1;
-      var tz = bd.tz + pointer.nx * 0.08;
-      return {
-        R: R * bd.r, BW: R * bd.w, twist: bd.twist,
-        cs: Math.cos(spin), ss: Math.sin(spin),
-        cxr: Math.cos(tx), sxr: Math.sin(tx),
-        czr: Math.cos(tz), szr: Math.sin(tz),
-        F: R * 3.4, alpha: bd.alpha, hue: bd.hue
-      };
-    });
-    var breathe = Math.sin(time * 0.35) * 0.25;
-
-    function project(g, u, v, n, n2, out) {
-      var phi = g.twist * u + breathe;
-      var off = v * g.BW;
-      var rr = g.R + off * Math.cos(phi) + n * g.R * 0.022;
-      var x = rr * Math.cos(u);
-      var z = rr * Math.sin(u);
-      var yy = off * Math.sin(phi) + n2 * g.R * 0.022;
-      var x1 = x * g.cs - z * g.ss;
-      var z1 = x * g.ss + z * g.cs;
-      var y2 = yy * g.cxr - z1 * g.sxr;
-      var z2 = yy * g.sxr + z1 * g.cxr;
-      var x3 = x1 * g.czr - y2 * g.szr;
-      var y3 = x1 * g.szr + y2 * g.czr;
-      var kk = g.F / (g.F + z2);
-      out.x = cx + x3 * kk;
-      out.y = cy + y3 * kk;
-      out.k = kk;
-      out.z = z2 / g.R;
-    }
-
-    var pt = { x: 0, y: 0, k: 1, z: 0 };
-
     // The cursor bends the columns around itself, like a finger in running water.
     // The bend follows the pointer with a little lag and grows in and out softly.
     if (pointer.sx < -999) { pointer.sx = pointer.x; pointer.sy = pointer.y; }
@@ -603,46 +559,7 @@
       ctx.drawImage(glowSprite(ob.c, 0.62, true), ox - orr, oy - orr, orr * 2, orr * 2);
     }
 
-    // Shooting stars
-    if (!staticFrame) {
-      nextMeteor -= 0.016;
-      if (nextMeteor <= 0) {
-        var fromLeft = Math.random() < 0.6;
-        meteors.push({
-          x: fromLeft ? Math.random() * W * 0.6 : W * (0.4 + Math.random() * 0.6),
-          y: -20,
-          vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 5),
-          vy: 3.5 + Math.random() * 3,
-          len: 140 + Math.random() * 160,
-          c: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-          life: 1
-        });
-        nextMeteor = 1.8 + Math.random() * 3.2;
-      }
-      for (var mi = meteors.length - 1; mi >= 0; mi--) {
-        var m = meteors[mi];
-        m.x += m.vx;
-        m.y += m.vy;
-        var norm = Math.sqrt(m.vx * m.vx + m.vy * m.vy);
-        var tx2 = m.x - (m.vx / norm) * m.len;
-        var ty2 = m.y - (m.vy / norm) * m.len;
-        var mg = ctx.createLinearGradient(m.x, m.y, tx2, ty2);
-        mg.addColorStop(0, "rgba(247,247,245,0.95)");
-        mg.addColorStop(0.25, "rgba(" + m.c[0] + "," + m.c[1] + "," + m.c[2] + ",0.55)");
-        mg.addColorStop(1, "rgba(18,18,17,0)");
-        ctx.globalAlpha = dim;
-        ctx.strokeStyle = mg;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(m.x, m.y);
-        ctx.lineTo(tx2, ty2);
-        ctx.stroke();
-        ctx.drawImage(glowSprite(m.c, 0.7, true), m.x - 11, m.y - 11, 22, 22);
-        if (m.y > H + 200 || m.x < -300 || m.x > W + 300) meteors.splice(mi, 1);
-      }
-    }
-
-    // Glowing nodes + their labels (main band only), on wide screens only:
+    // Glowing nodes + their labels, falling with the rain, on wide screens only:
     // on phones the hero text fills the screen and the labels just get in the way
     if (withLabels && !wide) {
       if (!labelsHidden) {
@@ -670,10 +587,15 @@
       };
       for (var j = 0; j < NODES.length; j++) {
         var node = NODES[j];
-        project(geo[0], node.u + (staticFrame ? 0 : time * 0.012), 0, 0, 0, pt);
-        var vis = Math.min(1, Math.max(0, 0.75 - pt.z * 0.9));
-        var gx = pt.x, gy = pt.y;
-        var glowR = 18 * pt.k;
+        if (!staticFrame) node.fy += (node.v * frameDt) / H;
+        if (node.fy * H > H + 40) {
+          node.fy = -40 / H;
+          node.fx = laneX(j);
+        }
+        var gx = node.fx * W + pointer.nx * 14, gy = node.fy * H;
+        // fade in under the header and out at the bottom
+        var vis = Math.min(1, Math.max(0, (gy - 70) / 90)) * Math.min(1, Math.max(0, (H - 30 - gy) / 90));
+        var glowR = 16;
         ctx.globalAlpha = vis * dim;
         ctx.drawImage(glowSprite([82, 151, 252], 0.5, true), gx - glowR, gy - glowR, glowR * 2, glowR * 2);
 

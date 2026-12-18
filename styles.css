@@ -1303,7 +1303,7 @@ main {
 
 
 .page-home .hero-tagline {
-  font-size: clamp(23px, min(3.3vw, 4vh), 36px);
+  font-size: clamp(19px, min(2.5vw, 3vh), 27px);
 }
 
 .page-home .hero-intro {
@@ -1414,8 +1414,11 @@ main {
   .page-home .hero-tagline .tagline-end {
     display: block;
   }
+  .page-home .hero-tagline .tagline-sep {
+    display: none;
+  }
   .page-home .hero-tagline {
-    font-size: clamp(20px, 6.2vw, 26px);
+    font-size: clamp(17px, 5vw, 21px);
   }
   .page-home .hero-intro {
     max-width: 30em;
