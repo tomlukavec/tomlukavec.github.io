@@ -5,7 +5,7 @@
 
 :root {
   /* Night surface */
-  --night: #121211;
+  --night: #0b0b0d;
   --night-raised: #1e1e1d;
   --moon: #f7f7f5;
   --haze: #cbcbc8;
@@ -186,8 +186,8 @@ p {
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 60% 38% at 74% 88%, rgba(82, 151, 252, 0.12), transparent 72%),
-    radial-gradient(ellipse 45% 35% at 12% 8%, rgba(181, 138, 251, 0.06), transparent 70%);
+    radial-gradient(ellipse 60% 38% at 74% 88%, rgba(82, 151, 252, 0.07), transparent 72%),
+    radial-gradient(ellipse 45% 35% at 12% 8%, rgba(120, 110, 240, 0.04), transparent 70%);
 }
 
 .field::after {
@@ -196,7 +196,7 @@ p {
   inset: 0;
   z-index: 2;
   background:
-    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(18, 18, 17, 0.78) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 42%, rgba(11, 11, 13, 0.9) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -647,7 +647,11 @@ p {
   font-size: clamp(54px, min(12vw, 13vh), 128px);
   line-height: 0.92;
   letter-spacing: -0.025em;
-  text-shadow: var(--display-shadow);
+  /* crisp blue extrusion down and left, a little deeper than agenticanalytics.cz */
+  text-shadow:
+    -0.022em 0.0125em 0 rgba(82, 151, 252, 0.62),
+    -0.044em 0.025em 0 rgba(82, 151, 252, 0.24),
+    0 0 0.4em rgba(18, 18, 17, 0.72);
 }
 
 .hero-name > span {
@@ -677,8 +681,17 @@ p {
   display: contents;
 }
 
+/* same cyan, blue and magenta as the TL logo */
 .hero-tagline .accent {
-  color: var(--glow);
+  background: linear-gradient(100deg, var(--neon-cyan) 0%, var(--glow) 52%, var(--neon-magenta) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.hero-tagline .agent-caret {
+  background: var(--neon-magenta);
 }
 
 .agent-caret {
@@ -748,6 +761,123 @@ p {
 .hero-contacts a:hover {
   color: var(--glow);
   text-decoration-color: currentColor;
+}
+
+/* Social icons: just the logos, standing in the field */
+.hero-social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hero-social .social {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--moon);
+  text-decoration: none;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.9));
+  transition: color 0.2s ease;
+}
+
+.hero-social .social svg {
+  width: 24px;
+  height: 24px;
+}
+
+.hero-social .social:hover,
+.hero-social .social:focus-visible {
+  color: var(--neon-cyan);
+}
+
+/* Hero calls to action: two transparent bubbles of the same width,
+   the hover moves where the arrow points */
+.hero .button--glass {
+  flex: 0 1 auto;
+  width: 12.6em;
+  min-width: 0;
+  border: 1.5px solid rgba(247, 247, 245, 0.42);
+  background: rgba(247, 247, 245, 0.06);
+  color: var(--moon) !important;
+}
+
+.hero .button--glass:hover {
+  border-color: rgba(247, 247, 245, 0.8);
+  background: rgba(247, 247, 245, 0.12);
+  box-shadow: none;
+}
+
+.hero .button--go:hover {
+  transform: translateX(5px);
+}
+
+.hero .button--blog:hover {
+  transform: translateY(4px);
+}
+
+.button-arrow {
+  display: inline-block;
+}
+
+.button--go:hover .button-arrow,
+.button--go:focus-visible .button-arrow {
+  animation: arrow-out-right 0.75s var(--ease-out);
+}
+
+.button--blog:hover .button-arrow,
+.button--blog:focus-visible .button-arrow {
+  animation: arrow-out-down 0.75s var(--ease-out);
+}
+
+/* "Latest project": the page moves off to the left (the way forward is to the right)
+   and the article comes in from the right. Browsers with cross-document view
+   transitions do it natively without a blank frame; hero-canvas.js limits it to
+   links marked data-slide. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: vt-out-left 0.55s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in-right 0.55s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes vt-out-left {
+  to { transform: translateX(-32%); opacity: 0; }
+}
+
+@keyframes vt-in-right {
+  from { transform: translateX(32%); opacity: 0; }
+}
+
+/* arriving through the view transition: show the star field at once, no fade-in */
+.arrived-slide .field-canvas {
+  transition: none;
+}
+
+/* fallback for other browsers: slide left and fade everything to the night colour */
+body.is-leaving > * {
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.45s ease-in;
+}
+
+body.is-leaving > :not(.field) {
+  transform: translateX(-42vw);
+  opacity: 0;
+}
+
+body.is-leaving > .field {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 /* Page heroes (portfolio, about, articles) */
@@ -1179,6 +1309,10 @@ main {
   font-size: 16px;
 }
 
+.page-home .hero-facts .caps-label {
+  font-size: 15px;
+}
+
 .page-home .hero .button {
   min-height: 52px;
   padding-inline: 24px;
@@ -1271,7 +1405,7 @@ main {
     display: block;
   }
   .page-home .hero-tagline {
-    font-size: 16px;
+    font-size: clamp(20px, 6.2vw, 26px);
   }
   .page-home .hero-intro {
     max-width: 30em;
@@ -1279,7 +1413,7 @@ main {
     line-height: 1.55;
   }
   .page-home .hero-facts .caps-label {
-    font-size: 10px;
+    font-size: 12.5px;
   }
   .page-home .hero-facts .hairline {
     width: 40px;
@@ -1289,7 +1423,14 @@ main {
     font-size: 13px;
   }
   .page-home .hero-actions {
-    gap: 10px 18px;
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 10px 14px;
+  }
+  .page-home .hero .button--glass {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 12.6em;
   }
   .page-home .hero .button {
     min-height: 36px;
@@ -1301,6 +1442,17 @@ main {
   }
   .page-home .hero-contacts {
     font-size: 12.5px;
+  }
+  .hero-social {
+    gap: 12px;
+  }
+  .hero-social .social {
+    width: 42px;
+    height: 42px;
+  }
+  .hero-social .social svg {
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -2293,6 +2445,20 @@ main {
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes arrow-out-right {
+  0% { transform: translateX(0); opacity: 1; }
+  42% { transform: translateX(0.95em); opacity: 0; }
+  43% { transform: translateX(-0.8em); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes arrow-out-down {
+  0% { transform: translateY(0); opacity: 1; }
+  42% { transform: translateY(0.8em); opacity: 0; }
+  43% { transform: translateY(-0.7em); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
 @keyframes glitch-a {

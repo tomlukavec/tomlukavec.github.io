@@ -13,6 +13,47 @@
     if (u && d) a.href = "mailto:" + u + "@" + d;
   });
 
+  // 1b. Links marked data-slide: the page moves off to the left and the next one
+  //     comes in from the right. With cross-document view transitions the browser
+  //     does it (CSS @view-transition); other navigations skip that transition.
+  //     Elsewhere a fallback slides the page out and fades to the night colour.
+  var reduceMotionNav = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var nativeSlide = "onpagereveal" in window;
+  var SLIDE_KEY = "tl-slide";
+  function store(v) {
+    try { if (v) sessionStorage.setItem(SLIDE_KEY, v); else sessionStorage.removeItem(SLIDE_KEY); } catch (err) { /* private mode */ }
+  }
+  var arrived = null;
+  try { arrived = sessionStorage.getItem(SLIDE_KEY); } catch (err) { arrived = null; }
+  store(null);
+  if (arrived === "vt") document.documentElement.classList.add("arrived-slide");
+
+  document.querySelectorAll("a[data-slide]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (reduceMotionNav || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (nativeSlide) {
+        store("vt");
+        return;
+      }
+      e.preventDefault();
+      store("js");
+      document.body.classList.add("is-leaving");
+      setTimeout(function () { window.location.href = a.href; }, 480);
+    });
+  });
+  window.addEventListener("pageswap", function (e) {
+    var flag = null;
+    try { flag = sessionStorage.getItem(SLIDE_KEY); } catch (err) { flag = null; }
+    if (e.viewTransition && flag !== "vt") e.viewTransition.skipTransition();
+  });
+  // coming back with the back button restores the page from cache: undo the slide
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) {
+      document.body.classList.remove("is-leaving");
+      store(null);
+    }
+  });
+
   // 2. Sticky header state + reading progress on articles
   var nav = document.querySelector(".site-nav");
   var progress = document.querySelector(".read-progress");
@@ -137,13 +178,13 @@
   var pointer = { x: -9999, y: -9999, nx: 0, ny: 0, tnx: 0, tny: 0, active: false };
   var TAU = Math.PI * 2;
 
-  // cyan, green, blue, violet, pink: the palette of the whole site
+  // cyan, green, blue, violet, deep indigo: cool and dark, pink stays for small accents only
   var PALETTE = [
     [62, 230, 255],
     [81, 218, 167],
     [82, 151, 252],
-    [181, 138, 251],
-    [255, 92, 176]
+    [150, 118, 240],
+    [78, 82, 210]
   ];
   var COLOR_BUCKETS = 40;
   var ALPHA_LEVELS = 6;
@@ -179,6 +220,8 @@
   BANDS.reduce(function (acc, bd) { acc += bd.share; SHARE_CUT.push(acc); return acc; }, 0);
 
   var particles = [];
+  // a dense field; weak devices get thinned out after the first frames (see frame())
+  var densityScale = 1, costSum = 0, costN = 0, warm = 0, measuring = true;
   var dust = [];
   var orbs = [];
   var meteors = [];
@@ -244,6 +287,31 @@
     return sp;
   }
 
+  // Pure black patch with a soft edge, for the voids in the field
+  var voidCanvas = null;
+  function voidSprite() {
+    if (voidCanvas) return voidCanvas;
+    voidCanvas = document.createElement("canvas");
+    var S = 256;
+    voidCanvas.width = voidCanvas.height = S;
+    var vc = voidCanvas.getContext("2d");
+    var vg = vc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    vg.addColorStop(0, "rgba(0,0,0,1)");
+    vg.addColorStop(0.42, "rgba(0,0,0,0.94)");
+    vg.addColorStop(0.75, "rgba(0,0,0,0.45)");
+    vg.addColorStop(1, "rgba(0,0,0,0)");
+    vc.fillStyle = vg;
+    vc.fillRect(0, 0, S, S);
+    return voidCanvas;
+  }
+  // [x, y] as a share of the screen, radius as a share of its longer side
+  var VOIDS = [
+    [0.1, 0.8, 0.26],
+    [0.9, 0.18, 0.2],
+    [0.66, 0.98, 0.22],
+    [0.3, 0.06, 0.15]
+  ];
+
   // Line boxes of the hero text (document coordinates), so the floating labels
   // can show in the gaps between lines instead of hiding behind the whole block
   var heroLines = [];
@@ -272,7 +340,7 @@
 
   function seed() {
     var area = W * H;
-    var count = Math.round(Math.min(11500, Math.max(2600, area / 110)));
+    var count = Math.round(Math.min(21000, Math.max(6000, area / 52)) * densityScale);
     particles = [];
     for (var i = 0; i < count; i++) {
       var rb = Math.random(), band = 0;
@@ -290,8 +358,8 @@
         n: gauss(),
         n2: gauss(),
         sp: (0.0004 + Math.random() * 0.0012) * (Math.random() < 0.15 ? -1 : 1),
-        size: big ? 2.1 + Math.random() * 1.6 : 0.8 + Math.random() * 1.25,
-        a: 0.58 + Math.random() * 0.42,
+        size: big ? 3.2 + Math.random() * 2.2 : 1.45 + Math.random() * 1.6,
+        a: 0.75 + Math.random() * 0.25,
         tw: Math.random() * TAU,
         ox: 0, oy: 0, vx: 0, vy: 0
       });
@@ -303,8 +371,8 @@
         x: Math.random(),
         y: Math.random(),
         depth: 0.2 + Math.random() * 0.8,
-        size: 0.6 + Math.random() * 1.2,
-        a: 0.18 + Math.random() * 0.55,
+        size: 1.1 + Math.random() * 1.8,
+        a: 0.32 + Math.random() * 0.62,
         tw: Math.random() * TAU,
         c: Math.random() < 0.55 ? -1 : Math.floor(Math.random() * PALETTE.length)
       });
@@ -314,7 +382,7 @@
       orbs.push({
         x: Math.random(),
         y: 0.16 + Math.random() * 0.8,
-        r: 10 + Math.random() * 18,
+        r: 13 + Math.random() * 22,
         c: PALETTE[o % PALETTE.length],
         ph: Math.random() * TAU,
         depth: 0.4 + Math.random() * 0.6
@@ -371,13 +439,13 @@
 
     // Nebula clouds drifting slowly around the bands
     var clouds = [
-      [0.08, -0.18, 1.0, PALETTE[2], 0.22],
-      [-0.55, 0.32, 0.85, PALETTE[3], 0.18],
-      [0.62, 0.42, 0.8, PALETTE[4], 0.17],
-      [-0.2, -0.62, 0.75, PALETTE[0], 0.13],
-      [-1.3, -0.25, 0.95, PALETTE[3], 0.13],
-      [-1.05, 0.72, 0.8, PALETTE[4], 0.12],
-      [0.95, -0.6, 0.7, PALETTE[1], 0.1]
+      [0.08, -0.18, 1.0, PALETTE[2], 0.15],
+      [-0.55, 0.32, 0.85, PALETTE[3], 0.1],
+      [0.62, 0.42, 0.8, PALETTE[4], 0.11],
+      [-0.2, -0.62, 0.75, PALETTE[0], 0.08],
+      [-1.3, -0.25, 0.95, PALETTE[4], 0.08],
+      [-1.05, 0.72, 0.8, PALETTE[2], 0.07],
+      [0.95, -0.6, 0.7, PALETTE[1], 0.06]
     ];
     for (var ci = 0; ci < clouds.length; ci++) {
       var cl = clouds[ci];
@@ -475,7 +543,7 @@
 
       var front = Math.min(1, Math.max(0, 0.62 - pt.z * 0.5));
       var twk = staticFrame ? 1 : 0.72 + 0.28 * Math.sin(time * 2.2 + p.tw);
-      var a = p.a * (0.3 + 0.9 * front) * twk * g.alpha;
+      var a = p.a * (0.45 + 1.1 * front) * twk * g.alpha;
       var al = Math.min(ALPHA_LEVELS - 1, Math.floor(a * ALPHA_LEVELS));
       if (al < 0) continue;
       var hueT = p.u / TAU + g.hue + time * 0.015;
@@ -503,8 +571,8 @@
       var ox = ob.x * W + pointer.nx * 30 * ob.depth;
       var oy = ob.y * H + pointer.ny * 30 * ob.depth;
       var orr = ob.r * pulse;
-      ctx.globalAlpha = dim * 0.9;
-      ctx.drawImage(glowSprite(ob.c, 0.45, true), ox - orr, oy - orr, orr * 2, orr * 2);
+      ctx.globalAlpha = dim;
+      ctx.drawImage(glowSprite(ob.c, 0.62, true), ox - orr, oy - orr, orr * 2, orr * 2);
     }
 
     // Shooting stars
@@ -517,11 +585,11 @@
           y: -20,
           vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 5),
           vy: 3.5 + Math.random() * 3,
-          len: 90 + Math.random() * 110,
+          len: 140 + Math.random() * 160,
           c: PALETTE[Math.floor(Math.random() * PALETTE.length)],
           life: 1
         });
-        nextMeteor = 4 + Math.random() * 6;
+        nextMeteor = 1.8 + Math.random() * 3.2;
       }
       for (var mi = meteors.length - 1; mi >= 0; mi--) {
         var m = meteors[mi];
@@ -536,11 +604,12 @@
         mg.addColorStop(1, "rgba(18,18,17,0)");
         ctx.globalAlpha = dim;
         ctx.strokeStyle = mg;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(tx2, ty2);
         ctx.stroke();
+        ctx.drawImage(glowSprite(m.c, 0.7, true), m.x - 11, m.y - 11, 22, 22);
         if (m.y > H + 200 || m.x < -300 || m.x > W + 300) meteors.splice(mi, 1);
       }
     }
@@ -613,13 +682,26 @@
     bctxB.drawImage(bloomA, 0, 0, bloomB.width, bloomB.height);
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.68;
+    ctx.globalAlpha = 0.62;
     ctx.drawImage(bloomA, 0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = 0.72;
     ctx.drawImage(bloomB, 0, 0, canvas.width, canvas.height);
 
-    ctx.globalAlpha = 1;
+    // Black voids: a few slowly drifting patches of pure black, drawn last
+    // so neither the stars nor the bloom leak into them
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    var span = Math.max(W, H);
+    for (var vi = 0; vi < VOIDS.length; vi++) {
+      var vd = VOIDS[vi];
+      var vdx = staticFrame ? 0 : Math.sin(time * 0.05 + vi * 2.1) * 0.06;
+      var vdy = staticFrame ? 0 : Math.cos(time * 0.04 + vi * 1.3) * 0.05;
+      var vr = vd[2] * span;
+      ctx.drawImage(voidSprite(), (vd[0] + vdx) * W - vr, (vd[1] + vdy) * H - vr, vr * 2, vr * 2);
+    }
+
+    ctx.globalAlpha = 1;
   }
 
   function frame(now) {
@@ -632,10 +714,32 @@
     // at most ~60 fps (120 Hz screens would otherwise draw twice as often),
     // ~30 fps once the hero is scrolled away and the field is only a backdrop
     if (now - last < (scrolledAway ? 30 : 14)) return;
+    var gap = last ? now - last : 16.7;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     time += 0.016 * dt;
     draw(false);
+    // weak devices: watch the real frame interval (it includes painting the canvas)
+    // and thin the field out, twice at most
+    if (measuring && !scrolledAway) {
+      if (warm < 30) {
+        warm++;
+      } else {
+        costSum += Math.min(gap, 100);
+        if (++costN === 60) {
+          if (costSum / 60 > 21) {
+            var next = densityScale === 1 ? 0.55 : 0.3;
+            particles.length = Math.round(particles.length * next / densityScale);
+            densityScale = next;
+            measuring = next > 0.3;
+          } else {
+            measuring = false;
+          }
+          costSum = 0;
+          costN = 0;
+        }
+      }
+    }
   }
 
   // Typed messages in the agent note
