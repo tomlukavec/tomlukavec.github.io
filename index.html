@@ -1,19 +1,219 @@
----
-layout: main
----
-{% for post in paginator.posts %}
-<article class="post">
-  {% if post.img %}
-    <a class="post-thumbnail" style="background-image: url({{"/assets/img/" | prepend: site.baseurl | append : post.img}})" href="{{post.url | prepend: site.baseurl}}"></a>
-  {% else %}
-  {% endif %}
-  <div class="post-content">
-    <h2 class="post-title"><a href="{{post.url | prepend: site.baseurl}}">{{post.title}}</a></h2>
-    <p>{{ post.content | strip_html | truncatewords: 15 }}</p>
-    <span class="post-date">{{post.date | date: '%Y, %b %d'}}&nbsp;&nbsp;&nbsp;—&nbsp;</span>
-    <span class="post-words">{% capture words %}{{ post.content | number_of_words }}{% endcapture %}{% unless words contains "-" %}{{ words | plus: 250 | divided_by: 250 | append: " minute read" }}{% endunless %}</span>
-  </div>
-</article>
-{% endfor %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- Google Tag Manager (consent banner Cookiebot se načítá uvnitř GTM přes šablonu Cookiebot CMP) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-WXMFMXT');</script>
+  <!-- End Google Tag Manager -->
 
-{% include pagination.html %}
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#121211" />
+  <title>Tomáš Lukavec — Analytics Engineer</title>
+  <meta name="description" content="Personal website, portfolio & blog of Tomáš Lukavec, Analytics Engineer." />
+
+  <meta content="Tomáš Lukavec — Analytics Engineer" property="og:site_name" />
+  <meta content="Tomáš Lukavec — Analytics Engineer" property="og:title" />
+  <meta content="website" property="og:type" />
+  <meta content="Personal website & blog" property="og:description" />
+  <meta content="https://tomlukavec.github.io/" property="og:url" />
+  <meta content="https://tomlukavec.github.io/assets/img/fotka.jpg" property="og:image" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Tomáš Lukavec — Analytics Engineer" />
+  <meta name="twitter:url" content="https://tomlukavec.github.io/" />
+  <meta name="twitter:description" content="Personal website & blog" />
+  <meta name="twitter:image:src" content="https://tomlukavec.github.io/assets/img/fotka.jpg" />
+
+  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Teachers:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXMFMXT"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="site-nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-name">Tomáš Lukavec</span>
+        <span class="brand-role">analytics_engineer</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link is-active" href="/">Blog</a>
+        <a class="nav-link" href="/portfolio/">Portfolio</a>
+        <a class="nav-link" href="/about/">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container hero-inner">
+      <div class="kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Personal Website &amp; Portfolio</span>
+      </div>
+      <h1 class="hero-title">
+        Where web tracking meets <span class="accent">data engineering</span><span class="agent-caret" aria-hidden="true"></span>
+      </h1>
+      <p class="hero-lead">
+        Analytics engineer at a video streaming platform. I connect web analytics, sGTM, BigQuery, dbt, and social media measurement into reliable data models, and share my projects and notes here.
+      </p>
+      <div class="hero-facts">
+        <span class="hero-fact"><strong>Stack:</strong> SQL · Python · BigQuery · dbt · Airflow · sGTM</span>
+        <span class="hero-fact hero-social">
+          <strong>Connect:</strong>
+          <a href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn</a> ·
+          <a href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram</a> ·
+          <a class="js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email</a>
+        </span>
+      </div>
+      <div class="scroll-cue">↓ Scroll to explore</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Featured Portfolio Project -->
+    <section class="paper-section paper-section--tinted">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-label">Selected Project</h2>
+          <a class="section-link" href="/portfolio/">All projects →</a>
+        </div>
+
+        <article class="project-card" data-reveal>
+          <div>
+            <div class="project-meta">End-to-End Data Project · 2026</div>
+            <h3 class="project-title">
+              <a href="/spz-na-prani/">Značky na přání: Czech vanity licence plates</a>
+            </h3>
+            <p class="project-desc">
+              An end-to-end data project on the Czech Ministry of Transport open dataset of personalised licence plates, 54 392 of them registered since 2016. Mage.ai extracts the source CSV into a raw layer in BigQuery, dbt builds a typed staging layer and a deduplicated marts view on top of it (medallion architecture), and a Streamlit app with eleven pages presents it.
+            </p>
+            <div class="chips">
+              <span class="chip chip--de">Mage.ai</span>
+              <span class="chip chip--da">BigQuery</span>
+              <span class="chip chip--ae">dbt</span>
+              <span class="chip chip--da">Streamlit</span>
+              <span class="chip">Python</span>
+            </div>
+            <div class="project-actions">
+              <a class="action-link" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Live dashboard →</a>
+              <a class="action-link" href="/spz-na-prani/">Read the write-up →</a>
+              <a class="action-link" href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">Code on GitHub →</a>
+            </div>
+          </div>
+          <a class="project-thumb" href="/spz-na-prani/">
+            <img src="/assets/img/spz-cover.png" alt="Značky na přání cover" />
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Blog Posts -->
+    <section class="paper-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-label">Writing &amp; Notes</h2>
+          <span class="section-link" style="color: var(--muted); text-decoration: none;">3 posts</span>
+        </div>
+
+        <div class="post-list">
+          <article class="post-item" data-reveal>
+            <div class="post-date-col">
+              <time datetime="2026-08-23">2026, Aug 23</time>
+              <span class="post-readtime">6 minute read</span>
+            </div>
+            <div>
+              <h3 class="post-item-title">
+                <a href="/spz-na-prani/">Značky na přání: co si Češi píšou na auta</a>
+              </h3>
+              <p class="post-item-excerpt">
+                V Uherském Brodě si někdo koupil deset registračních značek najednou: B0B0BUS0 až B0B0BUS9. Nejsou na autech. Jsou na Neoplanech, Karosách a Irisbusech, protože si někdo prostě označkoval celou autobusovou flotilu tak, aby to bylo z dálky vidět.
+              </p>
+              <div class="chips">
+                <span class="chip">BigQuery</span>
+                <span class="chip">dbt</span>
+                <span class="chip">Open Data</span>
+              </div>
+            </div>
+            <a class="post-item-thumb" href="/spz-na-prani/">
+              <img src="/assets/img/spz-cover.png" alt="Značky na přání" />
+            </a>
+          </article>
+
+          <article class="post-item" data-reveal>
+            <div class="post-date-col">
+              <time datetime="2023-04-25">2023, Apr 25</time>
+              <span class="post-readtime">6 minute read</span>
+            </div>
+            <div>
+              <h3 class="post-item-title">
+                <a href="/BLOG_2/">Students abroad - Tomáš at the University of Colorado Denver</a>
+              </h3>
+              <p class="post-item-excerpt">
+                I gave an interview to my alma mater… Tomáš, can you tell us something about yourself? What do you study? Where are you spending your exchange stay?
+              </p>
+              <div class="chips">
+                <span class="chip">Academic</span>
+                <span class="chip">CU Denver</span>
+              </div>
+            </div>
+            <a class="post-item-thumb" href="/BLOG_2/">
+              <img src="/assets/img/blog2.jpeg" alt="University of Colorado Denver" />
+            </a>
+          </article>
+
+          <article class="post-item" data-reveal>
+            <div class="post-date-col">
+              <time datetime="2022-12-26">2022, Dec 26</time>
+              <span class="post-readtime">1 minute read</span>
+            </div>
+            <div>
+              <h3 class="post-item-title">
+                <a href="/hello_world/">Hello World!</a>
+              </h3>
+              <p class="post-item-excerpt">
+                What’s up! Welcome to my blog.
+              </p>
+              <div class="chips">
+                <span class="chip">Blog</span>
+                <span class="chip">Technical</span>
+              </div>
+            </div>
+            <a class="post-item-thumb" href="/hello_world/">
+              <img src="/assets/img/matrix.jpg" alt="Hello World" />
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">2026 © Tomáš Lukavec · Analytics Engineer</div>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram</a>
+        <a class="js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/hero-canvas.js"></script>
+</body>
+</html>
