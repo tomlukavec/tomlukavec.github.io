@@ -31,14 +31,15 @@
   <title>About — Tomáš Lukavec</title>
   <meta name="description" content="About Tomáš Lukavec — Analytics Engineer." />
 
-  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico" type="image/x-icon" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png" />
-  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=2" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=2" />
+  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=2" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Teachers:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Teachers:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -47,46 +48,50 @@
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
 
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="field" aria-hidden="true">
+    <canvas class="field-canvas"></canvas>
+  </div>
   <nav class="site-nav" aria-label="Primary">
     <div class="container nav-inner">
-      <a class="brand" href="/">
-        <span class="brand-name">Tomáš Lukavec</span>
-        <span class="brand-role">analytics_engineer</span>
+      <a class="brand" href="/" aria-label="Tomáš Lukavec, home">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch" data-text="TL">TL</span></span></span>
+        <span class="brand-text">
+          <span class="brand-name">Tomáš Lukavec</span>
+          <span class="brand-role">analytics_engineer<span class="brand-cursor"></span></span>
+        </span>
       </a>
       <div class="nav-links">
         <a class="nav-link" href="/">Blog</a>
         <a class="nav-link" href="/portfolio/">Portfolio</a>
-        <a class="nav-link is-active" href="/about/">About</a>
+        <a class="nav-link is-active" href="/about/" aria-current="page">About</a>
       </div>
+      <a class="button button--small" href="#contact">Contact</a>
     </div>
   </nav>
 
-  <header class="hero hero--compact">
-    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+  <header class="hero hero--page">
     <div class="container hero-inner">
-      <div class="kicker">
-        <span class="kicker-dot" aria-hidden="true"></span>
-        <span>About Me</span>
-      </div>
-      <h1 class="hero-title">Who am I?</h1>
-      <p class="hero-lead" style="margin-bottom: 0;">
+      <figure class="portrait rise" style="--i:0">
+        <img src="/assets/img/fotka.jpg" alt="Tomáš Lukavec" width="168" height="168" />
+      </figure>
+      <p class="kicker rise" style="--i:1"><span class="kicker-dot" aria-hidden="true"></span>About me</p>
+      <h1 class="display page-title rise" style="--i:2">Who am I?</h1>
+      <p class="page-lead rise" style="--i:3">
         Analytics engineer focusing on web analytics, measurement integrity, and end-to-end data modelling.
       </p>
+      <div class="hero-facts rise" style="--i:4">
+        <span class="hairline" aria-hidden="true"></span>
+        <p class="hero-stack">Prague<span class="sep">·</span><wbr>Analytics Engineer</p>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section class="paper-section">
-      <div class="container about-grid">
-        <aside class="about-portrait">
-          <img src="/assets/img/fotka.jpg" alt="Tomáš Lukavec" />
-          <div class="about-caption">
-            Tomáš Lukavec<br />
-            Prague · Analytics Engineer
-          </div>
-        </aside>
-
-        <div class="prose">
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <article class="card card--solid prose about-card rise" style="--i:5">
           <h2>Background &amp; Work</h2>
           <p>
             I’m an analytics engineer focusing on web analytics. I’ve worked across three quite different worlds: e-commerce, banking, and now television and the environment of an SVOD streaming platform. The thing they have in common is that none of them can answer its most important questions without clean measurement underneath.
@@ -119,6 +124,16 @@
                 <span class="chip">Power BI</span>
                 <span class="chip">Tableau</span>
                 <span class="chip">Streamlit</span>
+                <span class="chip chip--ds">Social analytics</span>
+              </div>
+            </div>
+            <div class="stack-box">
+              <h3>Automation &amp; AI</h3>
+              <div class="chips">
+                <span class="chip chip--de">Agentic development</span>
+                <span class="chip chip--ds">n8n</span>
+                <span class="chip chip--da">Docker</span>
+                <span class="chip chip--da">VPS (Linux)</span>
               </div>
             </div>
           </div>
@@ -135,19 +150,27 @@
           <p>
             Let's connect on <a href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn</a>, check out my <a href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub</a>, or reach out via <a class="js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">email</a>.
           </p>
-        </div>
+        </article>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-meta">2026 © Tomáš Lukavec · Analytics Engineer</div>
-      <div class="footer-links">
-        <a href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram</a>
-        <a class="js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email</a>
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-contact">
+        <p class="caps-label section-label">Contact</p>
+        <span class="hairline" aria-hidden="true"></span>
+        <h2 class="display footer-title">Let’s connect</h2>
+        <div class="footer-links">
+          <a class="contact-pill contact-pill--li" href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--gh" href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--ig" href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--mail js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email <span class="pill-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-meta">2026 © Tomáš Lukavec · Analytics Engineer</p>
+        <button type="button" class="footer-cookies js-cookie-settings">Cookie settings</button>
       </div>
     </div>
   </footer>

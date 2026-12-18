@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ee6ff"/>
+      <stop offset=".5" stop-color="#5297fc"/>
+      <stop offset="1" stop-color="#ff3fa4"/>
+    </linearGradient>
+    <linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af3ff"/><stop offset="1" stop-color="#3ee6ff"/></linearGradient>
+    <linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ab9ff"/><stop offset="1" stop-color="#5297fc"/></linearGradient>
+    <linearGradient id="b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fcb"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".24" r=".7"><stop offset="0" stop-color="#3ee6ff" stop-opacity=".22"/><stop offset="1" stop-color="#3ee6ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path d="M2 2H50L62 14V62H14L2 50Z" fill="#0b0b0a"/>
+  <path d="M2 2H50L62 14V62H14L2 50Z" fill="url(#glow)"/>
+  <path d="M3.5 3.5H49.4L60.5 14.6V60.5H14.6L3.5 49.4Z" fill="none" stroke="url(#edge)" stroke-width="3"/>
+  <rect x="14" y="35" width="9" height="16" rx="1.5" fill="url(#b1)"/>
+  <rect x="27.5" y="26" width="9" height="25" rx="1.5" fill="url(#b2)"/>
+  <rect x="41" y="16" width="9" height="35" rx="1.5" fill="url(#b3)"/>
+</svg>
