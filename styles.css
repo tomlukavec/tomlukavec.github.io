@@ -1262,7 +1262,7 @@ main {
     height: 5px;
   }
   .page-home .hero-name {
-    font-size: clamp(32px, 9.6vw, 42px);
+    font-size: clamp(46px, 15vw, 64px);
   }
   .page-home .hero-title-group {
     display: block;
