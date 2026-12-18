@@ -672,6 +672,11 @@ p {
   text-shadow: 0 0 0.5em var(--night);
 }
 
+/* name + tagline travel together; the wrapper only matters on phones */
+.hero-title-group {
+  display: contents;
+}
+
 .hero-tagline .accent {
   color: var(--glow);
 }
@@ -690,6 +695,7 @@ p {
   max-width: 34em;
   margin: 16px 0 0;
   color: var(--haze);
+  font-style: italic;
   font-size: clamp(15.5px, 1.15vw, 17.5px);
   line-height: 1.6;
   text-shadow: 0 0 0.7em var(--night), 0 0 0.2em var(--night);
@@ -1258,8 +1264,11 @@ main {
   .page-home .hero-name {
     font-size: clamp(32px, 9.6vw, 42px);
   }
-  .page-home .hero-name > span {
-    display: inline;
+  .page-home .hero-title-group {
+    display: block;
+  }
+  .page-home .hero-tagline .tagline-end {
+    display: block;
   }
   .page-home .hero-tagline {
     font-size: 16px;
