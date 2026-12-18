@@ -212,6 +212,7 @@
     return { name: n[0], role: n[1], u: 0.35 + (i / NODE_NAMES.length) * TAU };
   });
   var NOTE_NODE = 3;
+  var labelsHidden = false;
   if (withLabels && labelLayer) {
     NODES.forEach(function (n) {
       var el = document.createElement("span");
@@ -544,8 +545,16 @@
       }
     }
 
-    // Glowing nodes + their labels (main band only)
-    if (withLabels) {
+    // Glowing nodes + their labels (main band only), on wide screens only:
+    // on phones the hero text fills the screen and the labels just get in the way
+    if (withLabels && !wide) {
+      if (!labelsHidden) {
+        for (var hj = 0; hj < NODES.length; hj++) if (NODES[hj].el) NODES[hj].el.style.opacity = "0";
+        if (note) note.style.opacity = "0";
+        labelsHidden = true;
+      }
+    } else if (withLabels) {
+      labelsHidden = false;
       var syNow = window.scrollY || window.pageYOffset;
       var placed = [];
       // true when a label box would sit on a line of hero text or on another label
@@ -567,59 +576,15 @@
         project(geo[0], node.u + (staticFrame ? 0 : time * 0.012), 0, 0, 0, pt);
         var vis = Math.min(1, Math.max(0, 0.75 - pt.z * 0.9));
         var gx = pt.x, gy = pt.y;
-        // phones: pull the nodes towards the middle so they stay on screen
-        if (!wide) {
-          gx = cx + (gx - cx) * 0.6;
-          gy = cy + (gy - cy) * 0.8;
-        }
-        var hidden = 0, lx = gx + 14, ly = gy;
-
-        if (node.el) {
-          if (!node.w) { node.w = node.el.offsetWidth || 90; node.h = node.el.offsetHeight || 26; }
-          if (wide) {
-            if (lx + node.w > W - 10) lx = gx - 14 - node.w;
-            hidden = lx < 10 || ly < 84 || ly > H - 20 || blocked(lx, ly, node.w, node.h) ? 1 : 0;
-          } else {
-            // phones: the hero text fills most of the screen, so slide the node
-            // into the nearest free gap (sides of short lines, around the stack
-            // heading, above or below the text) instead of hiding it
-            var best = null, bestCost = 1e9;
-            var prevY = node.py == null ? gy : node.py;
-            for (var dy = 0; dy <= 112 && !(best && dy > bestCost); dy += 8) {
-              for (var sg = -1; sg <= 1; sg += 2) {
-                if (dy === 0 && sg > 0) continue;
-                var cyy = gy + sg * dy;
-                if (cyy < 84 || cyy > H - 24) continue;
-                for (var sd = 0; sd < 2; sd++) {
-                  var cxx = sd ? gx - 14 - node.w : gx + 14;
-                  if (cxx < 10 || cxx + node.w > W - 10) continue;
-                  var cost = dy + sd * 10 + Math.abs(cyy - prevY) * 0.5;
-                  if (cost < bestCost && !blocked(cxx, cyy, node.w, node.h)) { bestCost = cost; best = [cxx, cyy]; }
-                }
-              }
-            }
-            if (best) {
-              // ease towards the new spot so labels glide instead of jumping
-              var ease = staticFrame || node.py == null ? 1 : 0.16;
-              node.lx = node.lx == null ? best[0] : node.lx + (best[0] - node.lx) * ease;
-              node.py = node.py == null ? best[1] : node.py + (best[1] - node.py) * ease;
-            } else {
-              hidden = 1;
-            }
-            if (node.py != null) {
-              lx = node.lx;
-              ly = node.py;
-              gx = lx < gx ? lx + node.w + 14 : lx - 14;
-              gy = ly;
-            }
-          }
-        }
-
         var glowR = 18 * pt.k;
         ctx.globalAlpha = vis * dim;
         ctx.drawImage(glowSprite([82, 151, 252], 0.5, true), gx - glowR, gy - glowR, glowR * 2, glowR * 2);
 
         if (node.el) {
+          if (!node.w) { node.w = node.el.offsetWidth || 90; node.h = node.el.offsetHeight || 26; }
+          var lx = gx + 14, ly = gy;
+          if (lx + node.w > W - 10) lx = gx - 14 - node.w;
+          var hidden = lx < 10 || ly < 84 || ly > H - 20 || blocked(lx, ly, node.w, node.h) ? 1 : 0;
           var op = vis * labelReveal * (1 - hidden);
           if (op > 0.05) placed.push([lx - 4, ly - node.h / 2 - 4, lx + node.w + 4, ly + node.h / 2 + 4]);
           node.el.style.opacity = op.toFixed(3);
