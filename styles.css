@@ -1308,6 +1308,7 @@ main {
 
 .page-home .hero-intro {
   max-width: 36em;
+  margin-top: 30px;
   font-size: clamp(17px, 1.35vw, 20px);
 }
 
