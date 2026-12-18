@@ -647,11 +647,14 @@ p {
   font-size: clamp(54px, min(12vw, 13vh), 128px);
   line-height: 0.92;
   letter-spacing: -0.025em;
-  /* crisp blue extrusion down and left, a little deeper than agenticanalytics.cz */
+  /* the logo's split: a crisp cyan copy to the left, a magenta one to the right,
+     plus the soft cyan and magenta glow of the logo mark */
   text-shadow:
-    -0.022em 0.0125em 0 rgba(82, 151, 252, 0.62),
-    -0.044em 0.025em 0 rgba(82, 151, 252, 0.24),
-    0 0 0.4em rgba(18, 18, 17, 0.72);
+    -0.04em 0 0 #3ee6ff,
+    0.04em 0 0 #ff3fa4,
+    0 0 0.12em rgba(62, 230, 255, 0.3),
+    0 0 0.32em rgba(255, 63, 164, 0.16),
+    0 0 0.6em rgba(11, 11, 13, 0.6);
 }
 
 .hero-name > span {
@@ -819,6 +822,13 @@ p {
 
 .button-arrow {
   display: inline-block;
+}
+
+/* drawn arrows, so the down and the right one are exactly the same size */
+.button-arrow svg {
+  display: block;
+  width: 0.95em;
+  height: 0.95em;
 }
 
 .button--go:hover .button-arrow,

@@ -166,16 +166,16 @@
     });
   }
 
-  // 5. Particle field: two slowly turning, twisted bands of data points,
-  //    nebula glow, bright stars, shooting stars and a cheap bloom pass.
+  // 5. Background field: digital rain of tiny pixel 0s and 1s falling straight
+  //    down, nebula glow, bright stars, shooting stars and a cheap bloom pass.
   var field = document.querySelector(".field");
   var canvas = field && field.querySelector("canvas");
   var ctx = canvas && canvas.getContext("2d");
   if (!ctx) return;
 
   var W = 0, H = 0, DPR = 1;
-  var time = 0, last = 0;
-  var pointer = { x: -9999, y: -9999, nx: 0, ny: 0, tnx: 0, tny: 0, active: false };
+  var time = 0, last = 0, frameDt = 0.016;
+  var pointer = { x: -9999, y: -9999, nx: 0, ny: 0, tnx: 0, tny: 0, active: false, sx: -9999, sy: -9999, str: 0 };
   var TAU = Math.PI * 2;
 
   // cyan, green, blue, violet, deep indigo: cool and dark, pink stays for small accents only
@@ -203,7 +203,7 @@
         Math.round(c0[2] + (c1[2] - c0[2]) * f) + ")"
     );
   }
-  // one rect list per (colour, alpha) pair, so a frame needs ~240 fills, not 10 000
+  // one glyph list per (colour, alpha) pair, so a frame needs ~240 fills, not 10 000
   var batches = [];
   for (var k = 0; k < COLOR_BUCKETS * ALPHA_LEVELS; k++) batches.push([]);
 
@@ -216,13 +216,10 @@
     // wide faint outer sheet that fills the rest of the screen with colour
     { r: 2.25, w: 0.62, twist: 0.8, tx: 1.2, tz: -0.1, spin: 0.018, share: 0.12, alpha: 0.55, hue: 0.2 }
   ];
-  var SHARE_CUT = [];
-  BANDS.reduce(function (acc, bd) { acc += bd.share; SHARE_CUT.push(acc); return acc; }, 0);
 
-  var particles = [];
+  var rain = [];
   // a dense field; weak devices get thinned out after the first frames (see frame())
   var densityScale = 1, costSum = 0, costN = 0, warm = 0, measuring = true;
-  var dust = [];
   var orbs = [];
   var meteors = [];
   var nextMeteor = 3;
@@ -334,49 +331,63 @@
     });
   }
 
-  function gauss() {
-    return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  // 3x5 pixel digits, two rects each: u is one pixel in device pixels and (x, y)
+  // the top left corner. Paths are filled "evenodd", so the inner rect of a 0
+  // cuts its hole; the stem and flag of a 1 do not overlap.
+  function glyph(x, y, u, bit) {
+    if (bit) {
+      ctx.rect(x + u, y, u, 5 * u);
+      ctx.rect(x, y + u, u, u);
+    } else {
+      ctx.rect(x, y, 3 * u, 5 * u);
+      ctx.rect(x + u, y + u, u, 3 * u);
+    }
+  }
+
+  function hash(a, b, c) {
+    var h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 1442695041)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  // Digital rain in three depth layers: small, dim and slow at the back, large,
+  // bright and fast in front. A drop is a white head with a fading trail; the
+  // digits of a trail stay in their cells and now and then flip.
+  // cw, ch: cell size in CSS px; u: one glyph pixel; speed in cells per second
+  var RAIN = [
+    { cw: 6, ch: 8, u: 0.7, speed: [8, 13], len: [14, 34], alpha: 0.5, par: 5, extra: 0.6, push: 0.55 },
+    { cw: 9, ch: 12, u: 1.35, speed: [10, 16], len: [12, 30], alpha: 0.78, par: 11, extra: 0.35, push: 0.8 },
+    { cw: 13, ch: 18, u: 2, speed: [12, 19], len: [10, 22], alpha: 1, par: 20, extra: 0.1, push: 1 }
+  ];
+
+  function newDrop(L, rows, initial) {
+    var len = Math.round(L.len[0] + Math.random() * (L.len[1] - L.len[0]));
+    return {
+      // on load the screen is already full of rain; later drops start above it
+      y: initial ? Math.random() * (rows + len) : -Math.random() * rows * 0.7,
+      v: L.speed[0] + Math.random() * (L.speed[1] - L.speed[0]),
+      len: len
+    };
+  }
+
+  function seedRain() {
+    rain = RAIN.map(function (L, li) {
+      var rows = Math.ceil(H / L.ch) + 1;
+      var n = Math.ceil((W + 2 * L.par) / L.cw) + 2;
+      var cols = [];
+      for (var c = 0; c < n; c++) {
+        if (Math.random() > densityScale) continue;
+        var drops = [newDrop(L, rows, true)];
+        if (Math.random() < L.extra) drops.push(newDrop(L, rows, true));
+        cols.push({ c: c, id: li * 4096 + c, drops: drops });
+      }
+      return { L: L, rows: rows, cols: cols, off: -L.par - Math.random() * L.cw };
+    });
   }
 
   function seed() {
-    var area = W * H;
-    var count = Math.round(Math.min(21000, Math.max(6000, area / 52)) * densityScale);
-    particles = [];
-    for (var i = 0; i < count; i++) {
-      var rb = Math.random(), band = 0;
-      while (band < BANDS.length - 1 && rb > SHARE_CUT[band]) band++;
-      // most points hug the two edges of the band, the rest fill the sheet
-      var edge = Math.random() < 0.58;
-      var v = edge
-        ? (Math.random() < 0.5 ? -1 : 1) * (1 - Math.pow(Math.random(), 2.2) * 0.4)
-        : Math.random() * 2 - 1;
-      var big = Math.random() < 0.035;
-      particles.push({
-        band: band,
-        u: Math.random() * TAU,
-        v: v,
-        n: gauss(),
-        n2: gauss(),
-        sp: (0.0004 + Math.random() * 0.0012) * (Math.random() < 0.15 ? -1 : 1),
-        size: big ? 3.2 + Math.random() * 2.2 : 1.45 + Math.random() * 1.6,
-        a: 0.75 + Math.random() * 0.25,
-        tw: Math.random() * TAU,
-        ox: 0, oy: 0, vx: 0, vy: 0
-      });
-    }
-    dust = [];
-    var dustCount = Math.round(Math.min(900, Math.max(320, area / 1700)));
-    for (var d = 0; d < dustCount; d++) {
-      dust.push({
-        x: Math.random(),
-        y: Math.random(),
-        depth: 0.2 + Math.random() * 0.8,
-        size: 1.1 + Math.random() * 1.8,
-        a: 0.32 + Math.random() * 0.62,
-        tw: Math.random() * TAU,
-        c: Math.random() < 0.55 ? -1 : Math.floor(Math.random() * PALETTE.length)
-      });
-    }
+    seedRain();
     orbs = [];
     for (var o = 0; o < 12; o++) {
       orbs.push({
@@ -397,9 +408,9 @@
     var newH = Math.max(window.innerHeight, field.clientHeight || 0);
     // phones fire resize when the address bar slides away; the field is 100lvh,
     // so the size stays the same and reallocating the canvas would only stutter
-    if (newW === W && newH === H && newDPR === DPR && particles.length) return;
+    if (newW === W && newH === H && newDPR === DPR && rain.length) return;
     DPR = newDPR;
-    var reseed = !particles.length || Math.abs(newW * newH - W * H) > W * H * 0.35;
+    var reseed = !rain.length || Math.abs(newW * newH - W * H) > W * H * 0.35;
     W = newW;
     H = newH;
     canvas.width = Math.round(W * DPR);
@@ -410,7 +421,9 @@
     bloomA.height = Math.max(1, Math.round(H / 4));
     bloomB.width = Math.max(1, Math.round(W / 8));
     bloomB.height = Math.max(1, Math.round(H / 8));
+    // the rain grid depends on the exact size, the stars only on a big change
     if (reseed) seed();
+    else seedRain();
     if (reduceMotion) draw(true);
   }
 
@@ -458,16 +471,7 @@
       ctx.drawImage(glowSprite(cl[3], 0.22, false), gx0 - gr, gy0 - gr, gr * 2, gr * 2);
     }
 
-    // Background dust
-    for (var d = 0; d < dust.length; d++) {
-      var s = dust[d];
-      var tw = staticFrame ? 1 : 0.5 + 0.5 * Math.sin(time * 1.6 + s.tw);
-      ctx.globalAlpha = s.a * tw * dim;
-      ctx.fillStyle = s.c < 0 ? "#f7f7f5" : colorOf[s.c * (COLOR_BUCKETS / PALETTE.length)];
-      ctx.fillRect(s.x * W + pointer.nx * 14 * s.depth, s.y * H + pointer.ny * 14 * s.depth, s.size, s.size);
-    }
-
-    // Per-band rotation matrices
+    // Band geometry: only the floating labels still ride on the main band
     var geo = BANDS.map(function (bd) {
       var spin = time * bd.spin;
       var tx = bd.tx + pointer.ny * 0.1;
@@ -502,67 +506,91 @@
       out.z = z2 / g.R;
     }
 
-    for (var bi = 0; bi < batches.length; bi++) batches[bi].length = 0;
-
     var pt = { x: 0, y: 0, k: 1, z: 0 };
-    var REP = 140, REP2 = REP * REP;
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      var g = geo[p.band];
-      if (!staticFrame) p.u += p.sp;
-      if (p.u > TAU) p.u -= TAU;
-      else if (p.u < 0) p.u += TAU;
-      project(g, p.u, p.v, p.n, p.n2, pt);
 
-      // Pointer repulsion with a spring back to the band
-      if (!staticFrame) {
-        if (pointer.active) {
-          var mx = pt.x + p.ox - pointer.x;
-          var my = pt.y + p.oy - pointer.y;
-          var d2 = mx * mx + my * my;
-          if (d2 < REP2 && d2 > 1) {
-            var dist = Math.sqrt(d2);
-            var force = (1 - dist / REP) * 2.2;
-            p.vx += (mx / dist) * force - (my / dist) * force * 0.5;
-            p.vy += (my / dist) * force + (mx / dist) * force * 0.5;
+    // The cursor bends the columns around itself, like a finger in running water.
+    // The bend follows the pointer with a little lag and grows in and out softly.
+    if (pointer.sx < -999) { pointer.sx = pointer.x; pointer.sy = pointer.y; }
+    pointer.sx += (pointer.x - pointer.sx) * 0.18;
+    pointer.sy += (pointer.y - pointer.sy) * 0.18;
+    pointer.str += ((pointer.active && !staticFrame ? 1 : 0) - pointer.str) * 0.08;
+    var BEND = 175, BEND2 = BEND * BEND, bendOn = pointer.str > 0.01;
+
+    // Digital rain, back to front. Digits are drawn in device pixels, so their
+    // strokes stay crisp; colour follows the logo palette across the screen.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (var ri = 0; ri < rain.length; ri++) {
+      var layer = rain[ri], L = layer.L;
+      for (var bi = 0; bi < batches.length; bi++) batches[bi].length = 0;
+      var heads = [];
+      var u = Math.max(1, Math.round(L.u * DPR));
+      var shX = pointer.nx * L.par, shY = pointer.ny * L.par * 0.4;
+      for (var ci = 0; ci < layer.cols.length; ci++) {
+        var col = layer.cols[ci];
+        var x = layer.off + (col.c + 0.5) * L.cw + shX;
+        var hueT = (x / W) * 0.85 + ri * 0.17 + time * 0.015;
+        var cb = Math.floor((hueT - Math.floor(hueT)) * COLOR_BUCKETS) % COLOR_BUCKETS;
+        for (var di = 0; di < col.drops.length; di++) {
+          var dr = col.drops[di];
+          if (!staticFrame) dr.y += dr.v * frameDt;
+          var head = Math.floor(dr.y);
+          if (head - dr.len > layer.rows) {
+            col.drops[di] = newDrop(L, layer.rows, false);
+            continue;
+          }
+          for (var k = 0; k < dr.len; k++) {
+            var row = head - k;
+            if (row < 0) break;
+            if (row > layer.rows) continue;
+            var gy = row * L.ch + shY, gx = x;
+            if (bendOn) {
+              var bx = gx - pointer.sx, by = gy + L.ch / 2 - pointer.sy;
+              var bd2 = bx * bx + by * by;
+              if (bd2 < BEND2) {
+                var bd = Math.sqrt(bd2) || 1;
+                var bf = (1 - bd / BEND);
+                bf = bf * bf * 80 * L.push * pointer.str;
+                // pushed out sideways, with a slight swirl
+                gx += (bx / bd) * bf - (by / bd) * bf * 0.35;
+                gy += (by / bd) * bf * 0.45;
+              }
+            }
+            var yd = Math.round(gy * DPR);
+            var xd = Math.round(gx * DPR) - Math.round(1.5 * u);
+            if (k === 0) {
+              // the head keeps changing its digit
+              heads.push(xd, yd, u, hash(col.id, row, staticFrame ? 0 : Math.floor(time * 14)) < 0.5 ? 1 : 0);
+              continue;
+            }
+            var f = 1 - k / dr.len;
+            var a = L.alpha * f * f;
+            if (a < 0.06) continue;
+            var al = Math.min(ALPHA_LEVELS - 1, Math.floor(a * ALPHA_LEVELS));
+            var slot = staticFrame ? 0 : Math.floor(time * 0.8 + hash(col.id, row, 1) * 6);
+            batches[cb * ALPHA_LEVELS + al].push(xd, yd, u, hash(col.id, row, slot + 2) < 0.5 ? 1 : 0);
           }
         }
-        if (p.ox !== 0 || p.oy !== 0 || p.vx !== 0 || p.vy !== 0) {
-          p.vx = (p.vx - p.ox * 0.045) * 0.86;
-          p.vy = (p.vy - p.oy * 0.045) * 0.86;
-          p.ox += p.vx;
-          p.oy += p.vy;
-          if (Math.abs(p.ox) < 0.05 && Math.abs(p.vx) < 0.05) { p.ox = 0; p.vx = 0; }
-          if (Math.abs(p.oy) < 0.05 && Math.abs(p.vy) < 0.05) { p.oy = 0; p.vy = 0; }
+      }
+      for (var c = 0; c < COLOR_BUCKETS; c++) {
+        for (var l = 0; l < ALPHA_LEVELS; l++) {
+          var list = batches[c * ALPHA_LEVELS + l];
+          if (!list.length) continue;
+          ctx.globalAlpha = Math.min(1, ((l + 1) / ALPHA_LEVELS) * dim);
+          ctx.fillStyle = colorOf[c];
+          ctx.beginPath();
+          for (var q = 0; q < list.length; q += 4) glyph(list[q], list[q + 1], list[q + 2], list[q + 3]);
+          ctx.fill("evenodd");
         }
       }
-
-      var px = pt.x + p.ox;
-      var py = pt.y + p.oy;
-      if (px < -6 || px > W + 6 || py < -6 || py > H + 6) continue;
-
-      var front = Math.min(1, Math.max(0, 0.62 - pt.z * 0.5));
-      var twk = staticFrame ? 1 : 0.72 + 0.28 * Math.sin(time * 2.2 + p.tw);
-      var a = p.a * (0.45 + 1.1 * front) * twk * g.alpha;
-      var al = Math.min(ALPHA_LEVELS - 1, Math.floor(a * ALPHA_LEVELS));
-      if (al < 0) continue;
-      var hueT = p.u / TAU + g.hue + time * 0.015;
-      var cb = Math.floor((hueT - Math.floor(hueT)) * COLOR_BUCKETS) % COLOR_BUCKETS;
-      var sz = p.size * pt.k * (0.85 + front * 0.3);
-      batches[cb * ALPHA_LEVELS + al].push(px - sz / 2, py - sz / 2, sz);
-    }
-
-    for (var c = 0; c < COLOR_BUCKETS; c++) {
-      for (var l = 0; l < ALPHA_LEVELS; l++) {
-        var list = batches[c * ALPHA_LEVELS + l];
-        if (!list.length) continue;
-        ctx.globalAlpha = Math.min(1, ((l + 1) / ALPHA_LEVELS) * dim);
-        ctx.fillStyle = colorOf[c];
+      if (heads.length) {
+        ctx.globalAlpha = L.alpha * dim;
+        ctx.fillStyle = "#f7f7f5";
         ctx.beginPath();
-        for (var q = 0; q < list.length; q += 3) ctx.rect(list[q], list[q + 1], list[q + 2], list[q + 2]);
-        ctx.fill();
+        for (var hq = 0; hq < heads.length; hq += 4) glyph(heads[hq], heads[hq + 1], heads[hq + 2], heads[hq + 3]);
+        ctx.fill("evenodd");
       }
     }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     // Bright pulsing stars
     for (var oi = 0; oi < orbs.length; oi++) {
@@ -717,7 +745,8 @@
     var gap = last ? now - last : 16.7;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
-    time += 0.016 * dt;
+    frameDt = 0.016 * dt;
+    time += frameDt;
     draw(false);
     // weak devices: watch the real frame interval (it includes painting the canvas)
     // and thin the field out, twice at most
@@ -729,7 +758,10 @@
         if (++costN === 60) {
           if (costSum / 60 > 21) {
             var next = densityScale === 1 ? 0.55 : 0.3;
-            particles.length = Math.round(particles.length * next / densityScale);
+            var keep = next / densityScale;
+            rain.forEach(function (ly) {
+              ly.cols = ly.cols.filter(function () { return Math.random() < keep; });
+            });
             densityScale = next;
             measuring = next > 0.3;
           } else {
