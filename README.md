@@ -14,15 +14,18 @@ GitHub Pages serves the site straight from the root of the `main` branch, and
 index.html          home: hero, featured project, list of posts
 portfolio/          projects
 about/              about me
-spz-na-prani/       post: Značky na přání (2026)
-BLOG_2/             post: Students abroad, CU Denver (2023)
+spz-na-prani/       post: Custom license plates, EN and CS (2026)
+students-abroad-cu-denver/  post: Students abroad, CU Denver (2023)
+BLOG_2/             redirect to the old URL of the CU Denver post
 hello_world/        post: Hello World! (2022)
 novinka/            standalone page (built Vite app, not indexed)
 styles.css          all styles, design tokens at the top
 hero-canvas.js      background particle field, scroll reveal, reading progress, cookie consent
 assets/img/         images and favicons
-_old/               archived Jekyll version of the site
 ```
+
+The previous Jekyll version of the site is kept in git under the tag
+`jekyll-archive`.
 
 ## Run locally
 

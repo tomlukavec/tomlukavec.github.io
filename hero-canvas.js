@@ -85,6 +85,46 @@
     });
   }
 
+  // 4b. Language switch on bilingual articles: English by default, Czech on
+  //     request. The choice is remembered and ?lang=cs links straight to Czech.
+  var langSwitch = document.querySelector(".lang-switch");
+  if (langSwitch) {
+    var setLang = function (lang, fromUser) {
+      document.querySelectorAll("[data-lang]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-lang") !== lang;
+      });
+      langSwitch.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
+      });
+      document.documentElement.lang = lang;
+      var title = langSwitch.getAttribute("data-title-" + lang);
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var d = langSwitch.getAttribute("data-desc-" + lang);
+      if (desc && d) desc.setAttribute("content", d);
+      if (fromUser) {
+        try { localStorage.setItem("tl_lang", lang); } catch (e) {}
+        var url = new URL(window.location.href);
+        if (lang === "cs") url.searchParams.set("lang", "cs");
+        else url.searchParams.delete("lang");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: "article_language", article_language: lang });
+      }
+    };
+    var initial = "en";
+    var q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "cs" || q === "en") initial = q;
+    else {
+      try { if (localStorage.getItem("tl_lang") === "cs") initial = "cs"; } catch (e) {}
+    }
+    if (initial !== "en") setLang(initial, false);
+    langSwitch.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-set-lang]");
+      if (b) setLang(b.getAttribute("data-set-lang"), true);
+    });
+  }
+
   // 5. Particle field: two slowly turning, twisted bands of data points,
   //    nebula glow, bright stars, shooting stars and a cheap bloom pass.
   var field = document.querySelector(".field");
@@ -128,9 +168,15 @@
 
   // band geometry, relative to the main radius R
   var BANDS = [
-    { r: 1, w: 0.44, twist: 1.5, tx: 1.06, tz: -0.42, spin: 0.05, share: 0.72, alpha: 1, hue: 0 },
-    { r: 1.6, w: 0.11, twist: 0.5, tx: 1.34, tz: 0.38, spin: -0.032, share: 0.28, alpha: 0.7, hue: 0.45 }
+    { r: 1, w: 0.44, twist: 1.5, tx: 1.06, tz: -0.42, spin: 0.05, share: 0.58, alpha: 1, hue: 0 },
+    { r: 1.6, w: 0.11, twist: 0.5, tx: 1.34, tz: 0.38, spin: -0.032, share: 0.17, alpha: 0.75, hue: 0.45 },
+    // small fast inner ring, tilted the other way
+    { r: 0.56, w: 0.16, twist: 1, tx: 0.62, tz: 0.95, spin: 0.085, share: 0.13, alpha: 0.85, hue: 0.7 },
+    // wide faint outer sheet that fills the rest of the screen with colour
+    { r: 2.25, w: 0.62, twist: 0.8, tx: 1.2, tz: -0.1, spin: 0.018, share: 0.12, alpha: 0.55, hue: 0.2 }
   ];
+  var SHARE_CUT = [];
+  BANDS.reduce(function (acc, bd) { acc += bd.share; SHARE_CUT.push(acc); return acc; }, 0);
 
   var particles = [];
   var dust = [];
@@ -160,7 +206,7 @@
     ["Mage.ai", "var(--role-da)"],
     ["Docker", "var(--glow)"],
     ["n8n", "var(--neon-magenta)"],
-    ["Looker Studio", "var(--role-ae)"]
+    ["Google Data Studio", "var(--role-ae)"]
   ];
   var NODES = NODE_NAMES.map(function (n, i) {
     return { name: n[0], role: n[1], u: 0.35 + (i / NODE_NAMES.length) * TAU };
@@ -177,16 +223,59 @@
     });
   }
 
+  // Soft radial glows rendered once and reused (nebulae, stars)
+  var spriteCache = {};
+  function glowSprite(c, a, core) {
+    var key = c.join(",") + "|" + a + "|" + (core ? 1 : 0);
+    var sp = spriteCache[key];
+    if (sp) return sp;
+    sp = document.createElement("canvas");
+    var S = core ? 64 : 256;
+    sp.width = sp.height = S;
+    var sc = sp.getContext("2d");
+    var gr = sc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    if (core) gr.addColorStop(0, "rgba(247,247,245,0.85)");
+    gr.addColorStop(core ? 0.18 : 0, "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")");
+    gr.addColorStop(1, "rgba(" + c[0] + "," + c[1] + "," + c[2] + ",0)");
+    sc.fillStyle = gr;
+    sc.fillRect(0, 0, S, S);
+    spriteCache[key] = sp;
+    return sp;
+  }
+
+  // Line boxes of the hero text (document coordinates), so the floating labels
+  // can show in the gaps between lines instead of hiding behind the whole block
+  var heroLines = [];
+  function measureHero() {
+    heroLines = [];
+    var hero = document.querySelector(".hero-inner");
+    if (!hero || !withLabels) return;
+    var sy = window.scrollY || window.pageYOffset;
+    var range = document.createRange();
+    hero.querySelectorAll(".kicker, .hero-name .glitch, .hero-tagline, .hero-intro, .hero-facts .caps-label, .hero-stack, .hero-contacts").forEach(function (el) {
+      range.selectNodeContents(el);
+      var rs = range.getClientRects();
+      for (var i = 0; i < rs.length; i++) {
+        if (rs[i].width > 2 && rs[i].height > 2) heroLines.push([rs[i].left, rs[i].top + sy, rs[i].right, rs[i].bottom + sy]);
+      }
+    });
+    hero.querySelectorAll(".hero-actions > *").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      heroLines.push([r.left, r.top + sy, r.right, r.bottom + sy]);
+    });
+  }
+
   function gauss() {
     return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
   }
 
   function seed() {
     var area = W * H;
-    var count = Math.round(Math.min(11000, Math.max(3200, area / 125)));
+    var count = Math.round(Math.min(11500, Math.max(2600, area / 110)));
     particles = [];
     for (var i = 0; i < count; i++) {
-      var band = Math.random() < BANDS[0].share ? 0 : 1;
+      var rb = Math.random(), band = 0;
+      while (band < BANDS.length - 1 && rb > SHARE_CUT[band]) band++;
       // most points hug the two edges of the band, the rest fill the sheet
       var edge = Math.random() < 0.58;
       var v = edge
@@ -201,13 +290,13 @@
         n2: gauss(),
         sp: (0.0004 + Math.random() * 0.0012) * (Math.random() < 0.15 ? -1 : 1),
         size: big ? 2.1 + Math.random() * 1.6 : 0.8 + Math.random() * 1.25,
-        a: 0.5 + Math.random() * 0.5,
+        a: 0.58 + Math.random() * 0.42,
         tw: Math.random() * TAU,
         ox: 0, oy: 0, vx: 0, vy: 0
       });
     }
     dust = [];
-    var dustCount = Math.round(Math.min(420, Math.max(160, area / 4200)));
+    var dustCount = Math.round(Math.min(900, Math.max(320, area / 1700)));
     for (var d = 0; d < dustCount; d++) {
       dust.push({
         x: Math.random(),
@@ -216,11 +305,11 @@
         size: 0.6 + Math.random() * 1.2,
         a: 0.18 + Math.random() * 0.55,
         tw: Math.random() * TAU,
-        c: Math.random() < 0.8 ? -1 : Math.floor(Math.random() * PALETTE.length)
+        c: Math.random() < 0.55 ? -1 : Math.floor(Math.random() * PALETTE.length)
       });
     }
     orbs = [];
-    for (var o = 0; o < 7; o++) {
+    for (var o = 0; o < 12; o++) {
       orbs.push({
         x: Math.random(),
         y: 0.16 + Math.random() * 0.8,
@@ -233,9 +322,14 @@
   }
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    // 1.5x is visually the same for soft glowing dots and saves ~45% pixels on retina
+    var newDPR = Math.min(window.devicePixelRatio || 1, 1.5);
     var newW = window.innerWidth;
     var newH = Math.max(window.innerHeight, field.clientHeight || 0);
+    // phones fire resize when the address bar slides away; the field is 100lvh,
+    // so the size stays the same and reallocating the canvas would only stutter
+    if (newW === W && newH === H && newDPR === DPR && particles.length) return;
+    DPR = newDPR;
     var reseed = !particles.length || Math.abs(newW * newH - W * H) > W * H * 0.35;
     W = newW;
     H = newH;
@@ -276,10 +370,13 @@
 
     // Nebula clouds drifting slowly around the bands
     var clouds = [
-      [0.08, -0.18, 0.95, PALETTE[2], 0.16],
-      [-0.55, 0.32, 0.8, PALETTE[3], 0.12],
-      [0.62, 0.42, 0.75, PALETTE[4], 0.11],
-      [-0.2, -0.62, 0.7, PALETTE[0], 0.09]
+      [0.08, -0.18, 1.0, PALETTE[2], 0.22],
+      [-0.55, 0.32, 0.85, PALETTE[3], 0.18],
+      [0.62, 0.42, 0.8, PALETTE[4], 0.17],
+      [-0.2, -0.62, 0.75, PALETTE[0], 0.13],
+      [-1.3, -0.25, 0.95, PALETTE[3], 0.13],
+      [-1.05, 0.72, 0.8, PALETTE[4], 0.12],
+      [0.95, -0.6, 0.7, PALETTE[1], 0.1]
     ];
     for (var ci = 0; ci < clouds.length; ci++) {
       var cl = clouds[ci];
@@ -287,12 +384,9 @@
       var gx0 = cx + (cl[0] + drift) * R;
       var gy0 = cy + (cl[1] - drift) * R;
       var gr = cl[2] * R;
-      var cg = ctx.createRadialGradient(gx0, gy0, 0, gx0, gy0, gr);
-      cg.addColorStop(0, "rgba(" + cl[3][0] + "," + cl[3][1] + "," + cl[3][2] + "," + cl[4] + ")");
-      cg.addColorStop(1, "rgba(18,18,17,0)");
-      ctx.globalAlpha = dim;
-      ctx.fillStyle = cg;
-      ctx.fillRect(gx0 - gr, gy0 - gr, gr * 2, gr * 2);
+      // pre-rendered soft sprite instead of a new gradient every frame
+      ctx.globalAlpha = Math.min(1, dim * cl[4] / 0.22);
+      ctx.drawImage(glowSprite(cl[3], 0.22, false), gx0 - gr, gy0 - gr, gr * 2, gr * 2);
     }
 
     // Background dust
@@ -383,7 +477,7 @@
       var a = p.a * (0.3 + 0.9 * front) * twk * g.alpha;
       var al = Math.min(ALPHA_LEVELS - 1, Math.floor(a * ALPHA_LEVELS));
       if (al < 0) continue;
-      var hueT = p.u / TAU + g.hue;
+      var hueT = p.u / TAU + g.hue + time * 0.015;
       var cb = Math.floor((hueT - Math.floor(hueT)) * COLOR_BUCKETS) % COLOR_BUCKETS;
       var sz = p.size * pt.k * (0.85 + front * 0.3);
       batches[cb * ALPHA_LEVELS + al].push(px - sz / 2, py - sz / 2, sz);
@@ -408,13 +502,8 @@
       var ox = ob.x * W + pointer.nx * 30 * ob.depth;
       var oy = ob.y * H + pointer.ny * 30 * ob.depth;
       var orr = ob.r * pulse;
-      var og = ctx.createRadialGradient(ox, oy, 0, ox, oy, orr);
-      og.addColorStop(0, "rgba(247,247,245,0.85)");
-      og.addColorStop(0.18, "rgba(" + ob.c[0] + "," + ob.c[1] + "," + ob.c[2] + ",0.45)");
-      og.addColorStop(1, "rgba(18,18,17,0)");
       ctx.globalAlpha = dim * 0.9;
-      ctx.fillStyle = og;
-      ctx.fillRect(ox - orr, oy - orr, orr * 2, orr * 2);
+      ctx.drawImage(glowSprite(ob.c, 0.45, true), ox - orr, oy - orr, orr * 2, orr * 2);
     }
 
     // Shooting stars
@@ -457,32 +546,82 @@
 
     // Glowing nodes + their labels (main band only)
     if (withLabels) {
-      var hr = heroText ? heroText.getBoundingClientRect() : null;
+      var syNow = window.scrollY || window.pageYOffset;
+      var placed = [];
+      // true when a label box would sit on a line of hero text or on another label
+      var blocked = function (bx, by, bw, bh) {
+        var t0 = by - bh / 2 - 6 + syNow, t1 = by + bh / 2 + 6 + syNow;
+        var l0 = bx - 8, l1 = bx + bw + 8;
+        for (var hl = 0; hl < heroLines.length; hl++) {
+          var rl = heroLines[hl];
+          if (l0 < rl[2] && l1 > rl[0] && t0 < rl[3] && t1 > rl[1]) return true;
+        }
+        for (var pl = 0; pl < placed.length; pl++) {
+          var pr = placed[pl];
+          if (l0 < pr[2] && l1 > pr[0] && t0 - syNow < pr[3] && t1 - syNow > pr[1]) return true;
+        }
+        return false;
+      };
       for (var j = 0; j < NODES.length; j++) {
         var node = NODES[j];
         project(geo[0], node.u + (staticFrame ? 0 : time * 0.012), 0, 0, 0, pt);
         var vis = Math.min(1, Math.max(0, 0.75 - pt.z * 0.9));
         var gx = pt.x, gy = pt.y;
-        var glowR = 18 * pt.k;
-        var ng = ctx.createRadialGradient(gx, gy, 0, gx, gy, glowR);
-        ng.addColorStop(0, "rgba(247,247,245,0.95)");
-        ng.addColorStop(0.25, "rgba(82,151,252,0.5)");
-        ng.addColorStop(1, "rgba(18,18,17,0)");
-        ctx.globalAlpha = vis * dim;
-        ctx.fillStyle = ng;
-        ctx.fillRect(gx - glowR, gy - glowR, glowR * 2, glowR * 2);
+        // phones: pull the nodes towards the middle so they stay on screen
+        if (!wide) {
+          gx = cx + (gx - cx) * 0.6;
+          gy = cy + (gy - cy) * 0.8;
+        }
+        var hidden = 0, lx = gx + 14, ly = gy;
 
         if (node.el) {
-          var lx = gx + 16, ly = gy;
-          var hidden = 0;
-          if (!node.w) node.w = node.el.offsetWidth || 90;
-          if (lx + node.w > W - 12 || ly < 80 || ly > H - 24) hidden = 1;
-          if (hr) {
-            var pad = 28;
-            if (lx + node.w > hr.left + hr.width * 0.12 - pad && lx < hr.right - hr.width * 0.12 + pad &&
-                ly > hr.top - pad && ly < hr.bottom + pad) hidden = 1;
+          if (!node.w) { node.w = node.el.offsetWidth || 90; node.h = node.el.offsetHeight || 26; }
+          if (wide) {
+            if (lx + node.w > W - 10) lx = gx - 14 - node.w;
+            hidden = lx < 10 || ly < 84 || ly > H - 20 || blocked(lx, ly, node.w, node.h) ? 1 : 0;
+          } else {
+            // phones: the hero text fills most of the screen, so slide the node
+            // into the nearest free gap (sides of short lines, around the stack
+            // heading, above or below the text) instead of hiding it
+            var best = null, bestCost = 1e9;
+            var prevY = node.py == null ? gy : node.py;
+            for (var dy = 0; dy <= 112 && !(best && dy > bestCost); dy += 8) {
+              for (var sg = -1; sg <= 1; sg += 2) {
+                if (dy === 0 && sg > 0) continue;
+                var cyy = gy + sg * dy;
+                if (cyy < 84 || cyy > H - 24) continue;
+                for (var sd = 0; sd < 2; sd++) {
+                  var cxx = sd ? gx - 14 - node.w : gx + 14;
+                  if (cxx < 10 || cxx + node.w > W - 10) continue;
+                  var cost = dy + sd * 10 + Math.abs(cyy - prevY) * 0.5;
+                  if (cost < bestCost && !blocked(cxx, cyy, node.w, node.h)) { bestCost = cost; best = [cxx, cyy]; }
+                }
+              }
+            }
+            if (best) {
+              // ease towards the new spot so labels glide instead of jumping
+              var ease = staticFrame || node.py == null ? 1 : 0.16;
+              node.lx = node.lx == null ? best[0] : node.lx + (best[0] - node.lx) * ease;
+              node.py = node.py == null ? best[1] : node.py + (best[1] - node.py) * ease;
+            } else {
+              hidden = 1;
+            }
+            if (node.py != null) {
+              lx = node.lx;
+              ly = node.py;
+              gx = lx < gx ? lx + node.w + 14 : lx - 14;
+              gy = ly;
+            }
           }
+        }
+
+        var glowR = 18 * pt.k;
+        ctx.globalAlpha = vis * dim;
+        ctx.drawImage(glowSprite([82, 151, 252], 0.5, true), gx - glowR, gy - glowR, glowR * 2, glowR * 2);
+
+        if (node.el) {
           var op = vis * labelReveal * (1 - hidden);
+          if (op > 0.05) placed.push([lx - 4, ly - node.h / 2 - 4, lx + node.w + 4, ly + node.h / 2 + 4]);
           node.el.style.opacity = op.toFixed(3);
           node.el.style.transform = "translate(" + lx.toFixed(1) + "px," + ly.toFixed(1) + "px) translateY(-50%)";
           node.screen = { x: lx, y: ly, op: op };
@@ -503,15 +642,15 @@
     bctxH.imageSmoothingQuality = "high";
     bctxH.drawImage(canvas, 0, 0, bloomH.width, bloomH.height);
     bctxA.globalCompositeOperation = "copy";
-    bctxA.imageSmoothingQuality = "high";
+    // an exact 2:1 step, plain bilinear already averages it
     bctxA.drawImage(bloomH, 0, 0, bloomA.width, bloomA.height);
     bctxB.globalCompositeOperation = "copy";
     bctxB.drawImage(bloomA, 0, 0, bloomB.width, bloomB.height);
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = 0.68;
     ctx.drawImage(bloomA, 0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.85;
     ctx.drawImage(bloomB, 0, 0, canvas.width, canvas.height);
 
     ctx.globalAlpha = 1;
@@ -524,6 +663,10 @@
       last = now;
       return;
     }
+    var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
+    // at most ~60 fps (120 Hz screens would otherwise draw twice as often),
+    // ~30 fps once the hero is scrolled away and the field is only a backdrop
+    if (now - last < (scrolledAway ? 30 : 14)) return;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     time += 0.016 * dt;
@@ -570,6 +713,9 @@
   }
 
   window.addEventListener("resize", resize);
+  window.addEventListener("resize", function () { setTimeout(measureHero, 120); });
+  setTimeout(measureHero, 1800);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(measureHero, 1800); });
   window.addEventListener("pointermove", function (e) {
     if (e.pointerType === "touch") return;
     pointer.x = e.clientX;

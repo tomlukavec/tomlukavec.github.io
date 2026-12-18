@@ -188,7 +188,6 @@ p {
   background:
     radial-gradient(ellipse 60% 38% at 74% 88%, rgba(82, 151, 252, 0.12), transparent 72%),
     radial-gradient(ellipse 45% 35% at 12% 8%, rgba(181, 138, 251, 0.06), transparent 70%);
-  mix-blend-mode: screen;
 }
 
 .field::after {
@@ -593,7 +592,7 @@ p {
   inset: 6% 12%;
   z-index: -1;
   border-radius: 50%;
-  background: rgba(18, 18, 17, 0.62);
+  background: rgba(18, 18, 17, 0.7);
   filter: blur(64px);
   pointer-events: none;
 }
@@ -904,15 +903,13 @@ main {
     0 1px 2px rgba(0, 0, 0, 0.22),
     0 14px 34px -12px rgba(0, 0, 0, 0.5),
     0 48px 96px -36px rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  backdrop-filter: blur(28px) saturate(200%);
+  /* no backdrop blur: the card is ~95% opaque, and blurring the animated
+     canvas under every card each frame was the main cause of stutter */
   transition: transform 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out);
 }
 
 .card--solid {
   background: var(--paper);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .card--lift:hover {
@@ -927,8 +924,6 @@ main {
 @media (prefers-reduced-transparency: reduce) {
   .card {
     background: var(--paper);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -950,6 +945,7 @@ main {
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink-soft);
   font: 500 11.5px/1 var(--font-mono);
+  white-space: nowrap;
 }
 
 .chip::before {
@@ -1159,12 +1155,6 @@ main {
   font-size: 13.5px;
 }
 
-@media (max-width: 480px) {
-  .page-home .kicker {
-    font-size: 12px;
-    letter-spacing: 0.26em;
-  }
-}
 
 .page-home .hero-tagline {
   font-size: clamp(23px, min(3.3vw, 4vh), 36px);
@@ -1236,6 +1226,44 @@ main {
   font-size: 16px;
 }
 
+/* Home on phones: bigger name and tagline, calmer intro, stack and buttons */
+@media (max-width: 600px) {
+  .page-home .kicker {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+  }
+  .page-home .hero-name {
+    font-size: clamp(56px, 19vw, 88px);
+  }
+  .page-home .hero-tagline {
+    font-size: 27px;
+  }
+  .page-home .hero-intro {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .page-home .hero-stack {
+    font-size: 15.5px;
+  }
+  .page-home .hero .button {
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+  .page-home .hero .text-link {
+    font-size: 15px;
+  }
+  .field-label {
+    gap: 6px;
+    padding: 4px 9px 4px 7px;
+    font-size: 9.5px;
+  }
+  .field-label::before {
+    width: 6px;
+    height: 6px;
+  }
+}
+
 /* About */
 .about-card {
   max-width: 760px;
@@ -1263,6 +1291,95 @@ main {
   font: 700 11.5px/1 var(--font-caps);
   letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+/* About: experience, education and focus boxes */
+.fact-groups {
+  margin: 4px 0 22px;
+}
+
+.fact-box {
+  position: relative;
+  overflow: hidden;
+  padding-top: 18px;
+}
+
+.fact-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 34px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--fact, var(--accent));
+}
+
+.fact-box--ae { --fact: var(--role-ae); }
+.fact-box--da { --fact: var(--role-da); }
+.fact-box--de { --fact: var(--role-de); }
+.fact-box--ds { --fact: var(--role-ds); }
+
+.prose .fact-box h3 {
+  margin-bottom: 9px;
+}
+
+.prose .fact-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  /* small enough for "Charles University" to fit on one line of its box */
+  font-size: clamp(1.05rem, 1.55vw, 1.14rem);
+  line-height: 1.22;
+  text-align: left;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+
+.prose .fact-aside {
+  color: var(--muted);
+  font-size: 0.72em;
+  white-space: nowrap;
+}
+
+.prose .fact-role {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* tools: the middle box holds the longest chip names */
+@media (min-width: 700px) {
+  .stack-groups--tools {
+    grid-template-columns: 1fr 1.32fr 1fr;
+  }
+}
+
+.prose .stack-groups--tools .stack-box h3 {
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+}
+
+/* one tool per line, longest first */
+.chips--list {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* About: the card sits right under "Prague · Analytics Engineer" */
+.hero--about {
+  padding-bottom: 6px;
+}
+
+.hero--about .hero-facts {
+  margin-top: clamp(18px, 3vh, 28px);
+}
+
+.hero--about + main > .section:first-child {
+  padding-top: 32px;
 }
 
 /* ==========================================================================
@@ -1529,6 +1646,104 @@ main {
   text-decoration-color: currentColor;
 }
 
+/* Bilingual articles: EN by default, CZ on request */
+[data-lang][hidden] {
+  display: none !important;
+}
+
+.article {
+  position: relative;
+}
+
+.lang-switch {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(18, 18, 17, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.lang-option {
+  min-width: 40px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(247, 247, 245, 0.78);
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang-option:hover {
+  color: #fff;
+}
+
+.lang-option[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lang-option:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+/* Plates make justified lines gappy, so this article stays ragged right */
+.article--ragged p,
+.article--ragged li {
+  text-align: left;
+}
+
+.prose .article-lead {
+  font-size: 1.08em;
+  color: var(--ink);
+}
+
+.plate-hero {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0.4em 0 1.6em !important;
+}
+
+.prose .plate--xl {
+  position: relative;
+  padding: 0.28em 0.6em 0.28em 1.75em;
+  border-width: 3px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #1846b8 0 1.2em, #fff 1.2em);
+  font-size: clamp(1.9rem, 6vw, 2.7rem);
+  letter-spacing: 0.08em;
+  box-shadow: -5px 5px 0 var(--neon-cyan), -10px 10px 0 var(--neon-magenta), 0 22px 40px -18px rgba(0, 0, 0, 0.55);
+}
+
+.prose .plate--xl::before {
+  content: "CZ";
+  position: absolute;
+  bottom: 0.35em;
+  left: 0;
+  width: 4em;
+  color: #fff;
+  font: 700 0.3em/1 var(--font-body);
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.plate-hero figcaption {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
 /* Article card */
 .article {
   max-width: 760px;
@@ -1588,9 +1803,7 @@ main {
   margin-top: clamp(40px, 6vw, 80px);
   padding: clamp(36px, 5vw, 56px) 0 26px;
   border-top: 1px solid var(--line);
-  background: rgba(18, 18, 17, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(18, 18, 17, 0.92);
   scroll-margin-top: var(--nav-h);
 }
 

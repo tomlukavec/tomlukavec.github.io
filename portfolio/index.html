@@ -28,14 +28,14 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#121211" />
-  <title>Portfolio — Tomáš Lukavec</title>
+  <title>Portfolio · Tomáš Lukavec</title>
   <meta name="description" content="Selected projects by Tomáš Lukavec, Analytics Engineer." />
 
-  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=2" type="image/x-icon" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png?v=2" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png?v=2" />
-  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=2" />
-  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=2" />
+  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=4" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png?v=4" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png?v=4" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
+  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,8 +93,8 @@
         <article class="card card--lift project-card" data-reveal>
           <div>
             <p class="project-meta">Open data<span class="sep">·</span>Medallion architecture<span class="sep">·</span><time datetime="2026-08-23">23 Aug 2026</time></p>
-            <h3 class="display project-title"><a href="/spz-na-prani/">Značky na přání: Czech vanity licence plates</a></h3>
-            <p class="project-desc">An end-to-end data project on the Czech Ministry of Transport open dataset of personalised licence plates, 54 392 of them registered since 2016. Mage.ai extracts the source CSV into a raw layer in BigQuery, dbt builds a typed staging layer and a deduplicated marts view on top of it (medallion architecture), and a Streamlit app with eleven pages presents it.</p>
+            <h3 class="display project-title"><a href="/spz-na-prani/">Custom Czech License Plates</a></h3>
+            <p class="project-desc">An end-to-end data project on the Czech Ministry of Transport open dataset of personalized license plates, 54,392 of them registered since 2016. Mage.ai extracts the source CSV into a raw layer in BigQuery, dbt builds a typed staging layer and a deduplicated marts view on top of it (medallion architecture), and a Streamlit app with eleven pages presents it.</p>
             <p class="project-desc">The analytical part turned out to be mostly a text problem: the letters G, O, Q and W are not allowed on a Czech plate, so drivers substitute digits for them, which makes zero the single most frequent character in the whole register. Reading the plates therefore means decoding them back first.</p>
             <div class="chips">
               <span class="chip chip--de">Mage.ai</span>
@@ -102,6 +102,7 @@
               <span class="chip chip--ae">dbt</span>
               <span class="chip chip--ds">Streamlit</span>
               <span class="chip">Python</span>
+              <span class="chip chip--da">VPS</span>
             </div>
             <div class="project-actions">
               <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Live dashboard <span class="button-arrow" aria-hidden="true">↗</span></a>
@@ -110,7 +111,7 @@
             </div>
           </div>
           <a class="project-thumb" href="/spz-na-prani/" tabindex="-1" aria-hidden="true">
-            <img src="/assets/img/spz-cover.png" alt="" loading="lazy" />
+            <img src="/assets/img/spz-cover.jpg" alt="" loading="lazy" />
           </a>
         </article>
       </div>
