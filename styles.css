@@ -885,3 +885,72 @@ img {
   border-top: 1px solid var(--line-dark);
   margin: 2.2rem 0;
 }
+
+/* Fix long URLs causing horizontal scroll in articles */
+.prose a {
+  overflow-wrap: anywhere;
+}
+
+/* Minimalist Vanilla Cookie Banner */
+.cookie-banner {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  max-width: 360px;
+  width: calc(100vw - 40px);
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: rgba(30, 30, 29, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(247, 247, 245, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  color: var(--moon);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cookie-banner p {
+  margin: 0 0 14px;
+  color: var(--haze);
+}
+
+.cookie-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.cookie-btn {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 7px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1px solid var(--line-dark);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cookie-btn--decline {
+  background: transparent;
+  color: var(--haze);
+}
+
+.cookie-btn--decline:hover {
+  border-color: var(--haze);
+  color: var(--moon);
+}
+
+.cookie-btn--accept {
+  background: var(--glow);
+  border-color: var(--glow);
+  color: #121211;
+  font-weight: 500;
+}
+
+.cookie-btn--accept:hover {
+  background: #73acff;
+  border-color: #73acff;
+}

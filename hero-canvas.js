@@ -382,3 +382,81 @@
   resize();
   tick();
 })();
+
+// Minimalist Vanilla Cookie Consent (Google Consent Mode v2 + GTM)
+(function () {
+  var KEY = "tl_cookie_consent";
+  var banner = null;
+
+  function updateConsent(granted) {
+    try {
+      localStorage.setItem(KEY, granted ? "granted" : "denied");
+    } catch (e) {}
+
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    gtag("consent", "update", {
+      analytics_storage: granted ? "granted" : "denied"
+    });
+    window.dataLayer.push({
+      event: "cookie_consent_update",
+      consent_analytics: granted
+    });
+  }
+
+  function closeBanner() {
+    if (banner && banner.parentNode) {
+      banner.parentNode.removeChild(banner);
+      banner = null;
+    }
+  }
+
+  function showBanner() {
+    if (banner) return;
+    banner = document.createElement("aside");
+    banner.className = "cookie-banner";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", "Cookie consent");
+    banner.innerHTML =
+      "<p>This site uses analytics cookies (GA4) to measure traffic.</p>" +
+      '<div class="cookie-actions">' +
+      '<button type="button" class="cookie-btn cookie-btn--decline">Decline</button>' +
+      '<button type="button" class="cookie-btn cookie-btn--accept">Accept</button>' +
+      "</div>";
+
+    banner.querySelector(".cookie-btn--decline").addEventListener("click", function () {
+      updateConsent(false);
+      closeBanner();
+    });
+    banner.querySelector(".cookie-btn--accept").addEventListener("click", function () {
+      updateConsent(true);
+      closeBanner();
+    });
+
+    document.body.appendChild(banner);
+  }
+
+  // Add "Cookies" settings link to footer so users can reopen anytime
+  var footerLinks = document.querySelector(".footer-links");
+  if (footerLinks) {
+    var link = document.createElement("a");
+    link.href = "#";
+    link.textContent = "Cookies";
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      showBanner();
+    });
+    footerLinks.appendChild(link);
+  }
+
+  var saved = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch (e) {}
+
+  if (!saved) {
+    showBanner();
+  }
+})();
