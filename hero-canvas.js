@@ -13,46 +13,19 @@
     if (u && d) a.href = "mailto:" + u + "@" + d;
   });
 
-  // 1b. Links marked data-slide: the page moves off to the left and the next one
-  //     comes in from the right. With cross-document view transitions the browser
-  //     does it (CSS @view-transition); other navigations skip that transition.
-  //     Elsewhere a fallback slides the page out and fades to the night colour.
-  var reduceMotionNav = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var nativeSlide = "onpagereveal" in window;
-  var SLIDE_KEY = "tl-slide";
-  function store(v) {
-    try { if (v) sessionStorage.setItem(SLIDE_KEY, v); else sessionStorage.removeItem(SLIDE_KEY); } catch (err) { /* private mode */ }
+  // 1b. Phones: some browsers report a large viewport shorter than the screen,
+  //     so the next section would peek in under the home hero. The hero uses
+  //     the screen height as its floor (see --screen-h in styles.css).
+  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+    var setScreenH = function () {
+      var a = screen.width, b = screen.height;
+      var h = window.innerHeight >= window.innerWidth ? Math.max(a, b) : Math.min(a, b);
+      document.documentElement.style.setProperty("--screen-h", h + "px");
+    };
+    setScreenH();
+    window.addEventListener("orientationchange", setScreenH);
+    window.addEventListener("resize", setScreenH);
   }
-  var arrived = null;
-  try { arrived = sessionStorage.getItem(SLIDE_KEY); } catch (err) { arrived = null; }
-  store(null);
-  if (arrived === "vt") document.documentElement.classList.add("arrived-slide");
-
-  document.querySelectorAll("a[data-slide]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      if (reduceMotionNav || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (nativeSlide) {
-        store("vt");
-        return;
-      }
-      e.preventDefault();
-      store("js");
-      document.body.classList.add("is-leaving");
-      setTimeout(function () { window.location.href = a.href; }, 480);
-    });
-  });
-  window.addEventListener("pageswap", function (e) {
-    var flag = null;
-    try { flag = sessionStorage.getItem(SLIDE_KEY); } catch (err) { flag = null; }
-    if (e.viewTransition && flag !== "vt") e.viewTransition.skipTransition();
-  });
-  // coming back with the back button restores the page from cache: undo the slide
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted) {
-      document.body.classList.remove("is-leaving");
-      store(null);
-    }
-  });
 
   // 2. Sticky header state + reading progress on articles
   var nav = document.querySelector(".site-nav");
@@ -317,10 +290,6 @@
       for (var i = 0; i < rs.length; i++) {
         if (rs[i].width > 2 && rs[i].height > 2) heroLines.push([rs[i].left, rs[i].top + sy, rs[i].right, rs[i].bottom + sy]);
       }
-    });
-    hero.querySelectorAll(".hero-actions > *").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      heroLines.push([r.left, r.top + sy, r.right, r.bottom + sy]);
     });
   }
 
