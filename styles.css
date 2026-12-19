@@ -408,22 +408,33 @@ p {
   gap: 4px;
 }
 
-.brand-name {
-  font: 700 14px/1 var(--font-caps);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+/* the brand reads as a query, valid BigQuery: SELECT * FROM UNNEST(['home']) */
+.brand-sql {
+  gap: 5px;
+  font: 500 12.5px/1 var(--font-mono);
+  letter-spacing: 0.02em;
   color: var(--moon);
   white-space: nowrap;
 }
 
-.brand-role {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font: 400 11px/1 var(--font-mono);
-  letter-spacing: 0.02em;
+.brand-line {
+  display: block;
+}
+
+.brand-sql .kw {
   color: var(--neon-cyan);
   text-shadow: 0 0 8px rgba(62, 230, 255, 0.45);
+}
+
+.brand-sql .str {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 8px rgba(255, 63, 164, 0.4);
+}
+
+.brand-sql .brand-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  vertical-align: -1px;
 }
 
 .brand-cursor {
@@ -695,6 +706,35 @@ p {
 
 .hero-tagline .agent-caret {
   background: var(--neon-magenta);
+}
+
+/* the role as code identifiers in the mono font, coloured like the brand
+   query: the role in the cyan of the keywords, the field in the magenta of
+   the 'home' string, then a cyan caret */
+.hero-tagline--code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.hero-tagline--code .role {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 0.45em rgba(62, 230, 255, 0.45), 0 0 0.5em var(--night);
+}
+
+.hero-tagline--code .accent {
+  background: none;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 0.45em rgba(255, 63, 164, 0.4), 0 0 0.5em var(--night);
+}
+
+.hero-tagline--code .tagline-sep {
+  color: var(--haze);
+}
+
+.hero-tagline--code .agent-caret {
+  background: var(--neon-cyan);
+  box-shadow: 0 0 0.4em rgba(62, 230, 255, 0.6);
 }
 
 .agent-caret {
@@ -1303,12 +1343,13 @@ main {
 
 
 .page-home .hero-tagline {
-  font-size: clamp(19px, min(2.5vw, 3vh), 27px);
+  font-size: clamp(16px, min(1.9vw, 2.5vh), 23px);
 }
 
 .page-home .hero-intro {
   max-width: 36em;
   margin-top: 30px;
+  text-wrap: balance;
   font-size: clamp(17px, 1.35vw, 20px);
 }
 
@@ -1381,9 +1422,13 @@ main {
 @media (max-width: 600px) {
   /* phones: small type, spread over the whole first screen so the
      contacts sit at the bottom and the project starts below the fold */
+  /* the hero takes the largest viewport (browser bars hidden), so the next
+     section never peeks in; the content itself spreads over the small one,
+     so the icons stay above the browser bar */
   .page-home .hero--home {
     display: block;
-    min-height: 0;
+    min-height: calc(100vh - var(--nav-h));
+    min-height: calc(100lvh - var(--nav-h));
     padding-block: 0;
   }
   .page-home .hero--home .hero-inner {
@@ -1419,7 +1464,8 @@ main {
     display: none;
   }
   .page-home .hero-tagline {
-    font-size: clamp(17px, 5vw, 21px);
+    font-size: clamp(15px, 4.6vw, 19px);
+    line-height: 1.35;
   }
   .page-home .hero-intro {
     max-width: 30em;
@@ -2540,8 +2586,8 @@ main {
     --nav-h: 62px;
     --radius-card: 22px;
   }
-  .brand-role {
-    display: none;
+  .brand-sql {
+    font-size: 11.5px;
   }
   .nav-links {
     gap: 16px;
@@ -2560,9 +2606,8 @@ main {
 }
 
 @media (max-width: 420px) {
-  .brand-name {
-    letter-spacing: 0.08em;
-    font-size: 13px;
+  .brand-sql {
+    font-size: 11px;
   }
   .brand-mark {
     width: 30px;
