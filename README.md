@@ -14,7 +14,7 @@ GitHub Pages serves the site straight from the root of the `main` branch, and
 index.html          home: hero, featured project, list of posts
 portfolio/          projects
 about/              about me
-spz-na-prani/       post: Custom license plates, EN and CS (2026)
+spz-na-prani/       project write-up: Custom license plates, EN and CS (2026)
 students-abroad-cu-denver/  post: Students abroad, CU Denver (2023)
 BLOG_2/             redirect to the old URL of the CU Denver post
 hello_world/        post: Hello World! (2022)
