@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- Google Consent Mode v2 default (before GTM) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    (function(){
+      var saved = null;
+      try { saved = localStorage.getItem('tl_cookie_consent'); } catch (e) {}
+      gtag('consent', 'default', {
+        analytics_storage: saved === 'granted' ? 'granted' : 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500
+      });
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-WXMFMXT');</script>
+  <!-- End Google Tag Manager -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Instagram to BigQuery ELT Pipeline (and Blending with GA4) · Tomáš Lukavec</title>
+  <meta name="description" content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions, avoid the real-world Meta API traps, and blend social reach with GA4." />
+
+  <meta content="Tomáš Lukavec · Analytics Engineer" property="og:site_name" />
+  <meta content="Instagram to BigQuery ELT Pipeline (and Blending with GA4)" property="og:title" />
+  <meta content="article" property="og:type" />
+  <meta content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4." property="og:description" />
+  <meta content="https://tomlukavec.github.io/instagram-bigquery-elt/" property="og:url" />
+  <meta content="https://tomlukavec.github.io/assets/img/ig-bigquery-cover.svg" property="og:image" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Instagram to BigQuery ELT Pipeline (and Blending with GA4)" />
+  <meta name="twitter:description" content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4." />
+  <meta name="twitter:image:src" content="https://tomlukavec.github.io/assets/img/ig-bigquery-cover.svg" />
+
+  <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=4" type="image/x-icon" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon/favicon-32x32.png?v=4" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon/favicon-16x16.png?v=4" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
+  <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Teachers:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=20261220" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXMFMXT"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="field" aria-hidden="true">
+    <canvas class="field-canvas"></canvas>
+  </div>
+  <nav class="site-nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="Tomáš Lukavec, home">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch" data-text="TL">TL</span></span></span>
+        <span class="brand-text brand-sql">
+          <span class="brand-line"><span class="kw">SELECT</span> * <span class="kw">FROM</span></span>
+          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'home'</span>])<span class="brand-cursor"></span></span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link is-active" href="/#writing">Blog</a>
+        <a class="nav-link" href="/portfolio/">Portfolio</a>
+        <a class="nav-link" href="/about/">About</a>
+      </div>
+      <a class="button button--small" href="#contact">Contact</a>
+    </div>
+    <div class="read-progress" aria-hidden="true"></div>
+  </nav>
+
+  <header class="hero hero--page">
+    <div class="container hero-inner">
+      <a class="back-link rise" style="--i:0" href="/#writing"><span data-lang="en">← All posts</span><span data-lang="cs" lang="cs" hidden>← Všechny články</span></a>
+      <h1 class="display page-title article-title rise" style="--i:1"><span data-lang="en">Instagram to BigQuery: Zero-Cost ELT &amp; Blending with GA4</span><span data-lang="cs" lang="cs" hidden>Instagram do BigQuery: ELT pipeline zdarma a propojení s GA4</span></h1>
+      <span class="hairline rise" style="--i:2" aria-hidden="true"></span>
+      <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-12-21">21 December 2026</time><span class="sep">·</span>6 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno <time datetime="2026-12-21">21. prosince 2026</time><span class="sep">·</span>6 min čtení</span></p>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <article class="card card--solid prose article article--ragged rise" style="--i:3">
+          <div class="lang-switch" role="group" aria-label="Language"
+               data-title-en="Instagram to BigQuery ELT Pipeline (and Blending with GA4) · Tomáš Lukavec"
+               data-title-cs="Instagram do BigQuery: ELT pipeline zdarma a propojení s GA4 · Tomáš Lukavec"
+               data-desc-en="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4."
+               data-desc-cs="Jak postavit vlastní Instagram → BigQuery medallion ELT pipeline zdarma přes GitHub Actions a jak data smysluplně propojit s GA4.">
+            <button type="button" class="lang-option" data-set-lang="en" aria-pressed="true" title="English">EN</button>
+            <button type="button" class="lang-option" data-set-lang="cs" aria-pressed="false" title="Čeština" lang="cs">CZ</button>
+          </div>
+
+          <figure class="article-cover">
+            <img src="/assets/img/ig-bigquery-cover.svg" alt="Abstract isometric illustration of social media cards flowing into layered BigQuery medallion storage and minimal charts" />
+          </figure>
+
+          <!-- ==================== ENGLISH ==================== -->
+          <div class="article-content" data-lang="en">
+            <p class="article-lead">Most Instagram analytics tutorials stop at thirty lines of Python hitting a REST endpoint. In real life, tokens expire after two hours, the wrong ID returns a misleading <code>(#100) nonexisting field</code> error, deprecated metrics silently break your video insights, and flattening payloads during ingest throws away history you cannot backfill later. Here is how I built a clean, zero-cost medallion ELT pipeline from Instagram to BigQuery—and how to blend it honestly with GA4.</p>
+
+            <ul class="stat-row">
+              <li><strong>$0</strong><span>monthly cloud cost</span></li>
+              <li><strong>3 layers</strong><span>raw → silver → gold</span></li>
+              <li><strong>1× / day</strong><span>append-only snapshots</span></li>
+            </ul>
+
+            <h2 id="en-arch">1. The Architecture</h2>
+
+            <p>The entire pipeline runs serverless on GitHub Actions, loads native JSON payloads into BigQuery every morning, and refreshes SQL views automatically. No always-on server required for the ingest itself.</p>
+
+            <figure class="flow" aria-label="Pipeline: Meta Graph API, GitHub Actions Python ingest, BigQuery raw/silver/gold layers, BI dashboards">
+              <div class="flow-step flow-step--src">
+                <span class="flow-kicker">Source</span>
+                <strong>Meta Graph API</strong>
+                <span class="flow-note">Media, Stories, Account &amp; Demographics</span>
+              </div>
+              <div class="flow-group">
+                <span class="flow-group-label">GitHub Actions · Daily cron</span>
+                <div class="flow-step flow-step--de">
+                  <span class="flow-kicker">Extract &amp; Load</span>
+                  <strong>ingest_ig.py</strong>
+                  <span class="flow-note">Append-only native JSON</span>
+                </div>
+                <div class="flow-step flow-step--ae">
+                  <span class="flow-kicker">Transform</span>
+                  <strong>deploy_views.py</strong>
+                  <span class="flow-note">SQL UNNEST &amp; KPI views</span>
+                </div>
+              </div>
+              <div class="flow-step flow-step--da">
+                <span class="flow-kicker">Warehouse</span>
+                <strong>BigQuery</strong>
+                <span class="flow-note">raw_social · silver_social · gold_social</span>
+              </div>
+              <div class="flow-step flow-step--ds">
+                <span class="flow-kicker">Reporting</span>
+                <strong>Streamlit / Metabase</strong>
+                <span class="flow-note">Reads strictly from gold_social</span>
+              </div>
+            </figure>
+
+            <p>All credentials live exclusively in <strong>GitHub Actions Secrets</strong> (<code>IG_ACCESS_TOKEN</code>, <code>IG_USER_ID</code>, <code>BQ_TABLE_ID</code>, <code>BQ_STORIES_TABLE_ID</code>, and <code>GCP_SA_KEY</code>). Nothing sensitive is ever committed to the repository, and API error logging strips tokens before printing diagnostics.</p>
+
+            <h2 id="en-traps">2. Four Meta API Traps I Hit (So You Don’t)</h2>
+
+            <ol>
+              <li><strong>Short-lived tokens expire in hours:</strong> A token grabbed from the Graph API Explorer lasts roughly 1–2 hours. For automated daily pipelines, create a <strong>System User</strong> in Meta Business Settings, assign both the linked Facebook Page and the Instagram account, and generate a token with <code>Expiration: Never</code> and the four scopes <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code>, and <code>pages_read_engagement</code>.</li>
+              <li><strong>Not every 17-digit ID is your IG User ID:</strong> Both Facebook user IDs and Business Manager asset IDs fail on <code>/{id}/media</code> with a vague <code>(#100) Tried accessing nonexisting field (media)</code>. The real Instagram Business Account ID comes from <code>GET /me/accounts?fields=id,name,instagram_business_account{id,username}</code> (or <code>/me/assigned_instagram_accounts</code>).</li>
+              <li><strong><code>plays</code> is deprecated in favor of <code>views</code>:</strong> Requesting <code>plays</code> for Reels triggers a 400 error listing the current supported metrics—switch to <code>views</code> (plus <code>ig_reels_avg_watch_time</code> and <code>ig_reels_video_view_total_time</code>).</li>
+              <li><strong>Timestamps without a colon break BigQuery:</strong> Meta returns offsets like <code>2026-09-14T16:37:25+0000</code>. Normalizing them to UTC <code>YYYY-MM-DD HH:MM:SS</code> prevents BigQuery load jobs from rejecting valid rows.</li>
+            </ol>
+
+            <blockquote>
+              <p>Bonus catch: posts published <em>before</em> switching an account from personal to Business/Creator return error subcode <code>2108006</code> on <code>/insights</code>. Catch it gracefully and keep their public metadata (<code>like_count</code>, <code>comments_count</code>, caption, timestamp) instead of failing the run.</p>
+            </blockquote>
+
+            <h2 id="en-raw">3. Why Raw JSON + <code>UNNEST</code> Beats Flattening Early</h2>
+
+            <p>Instead of picking four fields in Python and discarding everything else, each daily run appends the <strong>entire native API response</strong> into three raw tables inside <code>raw_social</code>:</p>
+
+            <ul>
+              <li><code>raw_ig_media_snapshots</code> — full <code>/media</code> payload (including nested carousel <code>children.data</code>) plus raw <code>/{media_id}/insights</code></li>
+              <li><code>raw_ig_stories_snapshots</code> — active Stories and their insights (crucial because Stories disappear after 24 hours)</li>
+              <li><code>raw_ig_account_snapshots</code> — profile counts (<code>followers_count</code>, <code>follows_count</code>), 30-day daily time series, and follower demographics (<code>country</code>, <code>city</code>, <code>age,gender</code>)</li>
+            </ul>
+
+            <p>In <code>silver_social</code>, BigQuery unpacks nested arrays natively with <code>UNNEST(JSON_QUERY_ARRAY(...))</code>. If Meta introduces a new insight metric tomorrow, it shows up automatically with zero Python changes:</p>
+
+<pre><code>-- silver_social.vw_ig_media_insights_long
+CREATE OR REPLACE VIEW `your-gcp-project.silver_social.vw_ig_media_insights_long` AS
+SELECT
+  t.snapshot_date,
+  t.extracted_at,
+  t.media_id,
+  t.media_type,
+  JSON_VALUE(t.raw_media_json, '$.media_product_type') AS media_product_type,
+  JSON_VALUE(m, '$.name') AS metric_name,
+  JSON_VALUE(m, '$.period') AS metric_period,
+  SAFE_CAST(JSON_VALUE(m, '$.values[0].value') AS INT64) AS metric_value
+FROM `your-gcp-project.raw_social.raw_ig_media_snapshots` AS t,
+UNNEST(JSON_QUERY_ARRAY(t.raw_insights_json, '$.data')) AS m;</code></pre>
+
+            <h2 id="en-snapshots">4. Snapshots vs. Double-Counting</h2>
+
+            <p>Meta returns post metrics with <code>period: "lifetime"</code>—cumulative numbers from publication day to today. Appending a snapshot every morning gives you <strong>two distinct reporting modes</strong> from the same raw table:</p>
+
+            <ul>
+              <li><strong>Current post totals</strong> (<em>“how many views does this post have right now?”</em>): deduplicate to the latest run with <code>QUALIFY ROW_NUMBER() OVER (PARTITION BY media_id ORDER BY extracted_at DESC) = 1</code>. Doing a naive <code>SUM(views)</code> across raw rows multiplies every post by the number of days the pipeline has been running.</li>
+              <li><strong>Daily growth &amp; decay curves</strong> (<em>“how many views did older posts gain yesterday?”</em>): compare consecutive snapshots with <code>views - LAG(views) OVER (PARTITION BY media_id ORDER BY snapshot_date)</code>.</li>
+            </ul>
+
+            <h2 id="en-ga4">5. Blending Instagram Data with GA4</h2>
+
+            <p>Once both Instagram and the GA4 BigQuery export sit in the same warehouse, the honest analytics question is: <em>what can actually be joined?</em></p>
+
+            <p>You <strong>cannot</strong> join an individual Instagram viewer to a GA4 <code>user_pseudo_id</code>. What you <strong>can</strong> build cleanly is a daily cross-channel funnel using the publication/event date and consistent UTM tagging (<code>utm_source=instagram&amp;utm_medium=social</code>) on bio and Story links:</p>
+
+<pre><code>-- Cross-channel daily blend: Instagram account reach + GA4 Instagram sessions
+WITH ig_daily AS (
+  SELECT
+    metric_date AS date,
+    reach AS ig_reach,
+    follower_count_delta AS ig_follower_delta
+  FROM `your-gcp-project.gold_social.rpt_ig_account_daily_30d`
+),
+ga4_daily AS (
+  SELECT
+    PARSE_DATE('%Y%m%d', event_date) AS date,
+    COUNT(DISTINCT CONCAT(
+      user_pseudo_id, '-',
+      CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING)
+    )) AS ga4_ig_sessions
+  FROM `your-gcp-project.analytics_PROPERTY_ID.events_*`
+  WHERE event_name = 'session_start'
+    AND (
+      LOWER(traffic_source.source) LIKE '%instagram%'
+      OR LOWER((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_referrer')) LIKE '%instagram.com%'
+    )
+  GROUP BY 1
+)
+SELECT
+  COALESCE(ig.date, ga.date) AS date,
+  ig.ig_reach,
+  ig.ig_follower_delta,
+  COALESCE(ga.ga4_ig_sessions, 0) AS ga4_ig_sessions
+FROM ig_daily AS ig
+FULL OUTER JOIN ga4_daily AS ga
+  ON ig.date = ga.date
+ORDER BY date DESC;</code></pre>
+
+            <p>Even on a small personal site, seeing IG reach spikes next to GA4 referral sessions immediately separates <em>vanity reach</em> from content that actually sends people to your website.</p>
+
+            <h2 id="en-lessons">6. What the Data Actually Showed</h2>
+
+            <p>The very first run surfaced a textbook content trade-off on my own account: <strong>Reels delivered more than double the average reach</strong> of static feed posts, yet <strong>feed images and carousels drove nearly 4× higher engagement rate</strong> (weighted ER ~12.9% across measured posts). One format brings new eyes; the other builds the community.</p>
+
+            <p>With the gold layer in place, both a lightweight BI tool (Metabase or Looker Studio) and a custom web/Streamlit dashboard can read strictly from <code>gold_social</code>—keeping raw history untouched and every chart consistent on the exact same cohort of measured posts.</p>
+
+            <footer class="article-foot">
+              <a class="button button--ghost button--small" href="/#writing">← Back to all posts</a>
+              <p>Published <time datetime="2026-12-21">21 December 2026</time></p>
+            </footer>
+          </div>
+
+          <!-- ==================== CZECH ==================== -->
+          <div class="article-content" data-lang="cs" lang="cs" hidden>
+            <p class="article-lead">Většina návodů na měření Instagramu končí u třiceti řádků Pythonu, které zavolají Graph API. V praxi ale krátkodobý token vyprší za dvě hodiny, špatné ID vrací nicneříkající chybu <code>(#100) nonexisting field</code>, zastaralá metrika <code>plays</code> rozbije statistiky videí a předčasné osekání dat při ingestu nenávratně zahodí historii. Tady je návod, jak jsem postavil vlastní ELT pipeline Instagram → BigQuery za 0 Kč — a jak ji poctivě propojit s GA4.</p>
+
+            <ul class="stat-row">
+              <li><strong>0 Kč</strong><span>měsíční provoz</span></li>
+              <li><strong>3 vrstvy</strong><span>raw → silver → gold</span></li>
+              <li><strong>1× / den</strong><span>append-only snapshoty</span></li>
+            </ul>
+
+            <h2 id="cs-arch">1. Architektura</h2>
+
+            <p>Celý pipeline běží serverless na GitHub Actions — každé ráno stáhne nativní JSON odpovědi z Meta API do BigQuery a automaticky udrží aktuální SQL views. Pro samotný ingest nepotřebuješ žádný běžící server.</p>
+
+            <figure class="flow" aria-label="Pipeline: Meta Graph API, GitHub Actions Python ingest, BigQuery vrstvy raw/silver/gold, BI dashboardy">
+              <div class="flow-step flow-step--src">
+                <span class="flow-kicker">Zdroj</span>
+                <strong>Meta Graph API</strong>
+                <span class="flow-note">Media, Stories, Účet &amp; Demografie</span>
+              </div>
+              <div class="flow-group">
+                <span class="flow-group-label">GitHub Actions · Denní cron</span>
+                <div class="flow-step flow-step--de">
+                  <span class="flow-kicker">Extract &amp; Load</span>
+                  <strong>ingest_ig.py</strong>
+                  <span class="flow-note">Append-only nativní JSON</span>
+                </div>
+                <div class="flow-step flow-step--ae">
+                  <span class="flow-kicker">Transformace</span>
+                  <strong>deploy_views.py</strong>
+                  <span class="flow-note">SQL UNNEST &amp; KPI views</span>
+                </div>
+              </div>
+              <div class="flow-step flow-step--da">
+                <span class="flow-kicker">Warehouse</span>
+                <strong>BigQuery</strong>
+                <span class="flow-note">raw_social · silver_social · gold_social</span>
+              </div>
+              <div class="flow-step flow-step--ds">
+                <span class="flow-kicker">Reporting</span>
+                <strong>Streamlit / Metabase</strong>
+                <span class="flow-note">Čte striktně z gold_social</span>
+              </div>
+            </figure>
+
+            <p>Veškerá přihlašovací data jsou uložená výhradně v <strong>GitHub Actions Secrets</strong> (<code>IG_ACCESS_TOKEN</code>, <code>IG_USER_ID</code>, <code>BQ_TABLE_ID</code>, <code>BQ_STORIES_TABLE_ID</code> a <code>GCP_SA_KEY</code>). V kódu nejsou žádné klíče ani citlivá ID a chybové logování před výpisem automaticky odstraňuje tokeny z URL.</p>
+
+            <h2 id="cs-traps">2. Čtyři pasti Meta API z praxe</h2>
+
+            <ol>
+              <li><strong>Krátkodobý token vyprší za pár hodin:</strong> Token z Graph API Exploreru platí jen cca 1–2 hodiny. Pro automatizaci si v Meta Business Settings vytvoř <strong>System Usera</strong>, přiřaď mu Facebook stránku i Instagram účet a vygeneruj token s <code>Expiration: Never</code> a oprávněními <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code> a <code>pages_read_engagement</code>.</li>
+              <li><strong>Ne každé 17místné číslo je IG User ID:</strong> FB User ID i interní Asset ID z Business Suite vrací na <code>/{id}/media</code> chybu <code>(#100) Tried accessing nonexisting field (media)</code>. Skutečné ID Instagram Business účtu vrátí až <code>GET /me/accounts?fields=id,name,instagram_business_account{id,username}</code> (nebo <code>/me/assigned_instagram_accounts</code>).</li>
+              <li><strong>Metrika <code>plays</code> je zastaralá:</strong> Pro Reels/VIDEO už Meta vyžaduje <code>views</code> (plus <code>ig_reels_avg_watch_time</code> a <code>ig_reels_video_view_total_time</code>).</li>
+              <li><strong>Timestamp bez dvojtečky v offsetu:</strong> Meta posílá formát <code>2026-09-14T16:37:25+0000</code>, který BigQuery load odmítne. Stačí převod na UTC <code>YYYY-MM-DD HH:MM:SS</code>.</li>
+            </ol>
+
+            <blockquote>
+              <p>Bonusová drobnost: příspěvky zveřejněné <em>před</em> přepnutím účtu na Business/Creator vracejí na <code>/insights</code> kód <code>2108006</code>. Stačí chybu odchytit a uložit alespoň jejich veřejná metadata (<code>like_count</code>, <code>comments_count</code>, popisek, datum), aby celý běh nespadl.</p>
+            </blockquote>
+
+            <h2 id="cs-raw">3. Proč raw JSON + <code>UNNEST</code> poráží osekávání v Pythonu</h2>
+
+            <p>Místo výběru pár polí v Pythonu ukládá každý denní běh <strong>celou nativní odpověď z API</strong> do tří raw tabulek v datasetu <code>raw_social</code>:</p>
+
+            <ul>
+              <li><code>raw_ig_media_snapshots</code> — kompletní <code>/media</code> payload (včetně vnořeného <code>children.data</code> u karuselů) i celý <code>/{media_id}/insights</code></li>
+              <li><code>raw_ig_stories_snapshots</code> — aktivní Stories a jejich metriky (klíčové, protože po 24 hodinách zmizí)</li>
+              <li><code>raw_ig_account_snapshots</code> — profil účtu (<code>followers_count</code>, <code>follows_count</code>), 30denní denní řada a demografie followerů (<code>country</code>, <code>city</code>, <code>age,gender</code>)</li>
+            </ul>
+
+            <p>Až ve vrstvě <code>silver_social</code> se JSON rozbaluje nativně přes <code>UNNEST(JSON_QUERY_ARRAY(...))</code>. Když Meta zítra přidá novou metriku, objeví se automaticky bez úpravy Pythonu:</p>
+
+<pre><code>-- silver_social.vw_ig_media_insights_long
+CREATE OR REPLACE VIEW `your-gcp-project.silver_social.vw_ig_media_insights_long` AS
+SELECT
+  t.snapshot_date,
+  t.extracted_at,
+  t.media_id,
+  t.media_type,
+  JSON_VALUE(t.raw_media_json, '$.media_product_type') AS media_product_type,
+  JSON_VALUE(m, '$.name') AS metric_name,
+  JSON_VALUE(m, '$.period') AS metric_period,
+  SAFE_CAST(JSON_VALUE(m, '$.values[0].value') AS INT64) AS metric_value
+FROM `your-gcp-project.raw_social.raw_ig_media_snapshots` AS t,
+UNNEST(JSON_QUERY_ARRAY(t.raw_insights_json, '$.data')) AS m;</code></pre>
+
+            <h2 id="cs-snapshots">4. Denní snapshoty bez dvojího započítání</h2>
+
+            <p>Meta vrací metriky příspěvků s <code>period: "lifetime"</code> — tedy kumulativně od publikace doteď. Režim <code>WRITE_APPEND</code> tak z jedné raw tabulky dává <strong>dva typy reportingu</strong>:</p>
+
+            <ul>
+              <li><strong>Aktuální výkon příspěvku:</strong> vždy deduplikuj na poslední snapshot přes <code>QUALIFY ROW_NUMBER() OVER (PARTITION BY media_id ORDER BY extracted_at DESC) = 1</code>. Prostý <code>SUM(views)</code> nad raw tabulkou by každý post sečetl tolikrát, kolik dní skript běžel.</li>
+              <li><strong>Denní růst a životnost obsahu:</strong> porovnej po sobě jdoucí dny přes <code>views - LAG(views) OVER (PARTITION BY media_id ORDER BY snapshot_date)</code>.</li>
+            </ul>
+
+            <h2 id="cs-ga4">5. Jak data smysluplně propojit s GA4</h2>
+
+            <p>Když máš Instagram i GA4 BigQuery export ve stejném projektu, je fér říct na rovinu, co jde a co nejde: konkrétního diváka z Instagramu <strong>nelze</strong> spárovat s konkrétním <code>user_pseudo_id</code> v GA4. Skvěle ale funguje <strong>denní cross-channel pohled</strong> doplněný o UTM tagování (<code>utm_source=instagram&amp;utm_medium=social</code>) v bio a Stories:</p>
+
+<pre><code>-- Denní propojení: dosah Instagramu + návštěvnost z Instagramu v GA4
+WITH ig_daily AS (
+  SELECT
+    metric_date AS date,
+    reach AS ig_reach,
+    follower_count_delta AS ig_follower_delta
+  FROM `your-gcp-project.gold_social.rpt_ig_account_daily_30d`
+),
+ga4_daily AS (
+  SELECT
+    PARSE_DATE('%Y%m%d', event_date) AS date,
+    COUNT(DISTINCT CONCAT(
+      user_pseudo_id, '-',
+      CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING)
+    )) AS ga4_ig_sessions
+  FROM `your-gcp-project.analytics_PROPERTY_ID.events_*`
+  WHERE event_name = 'session_start'
+    AND (
+      LOWER(traffic_source.source) LIKE '%instagram%'
+      OR LOWER((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_referrer')) LIKE '%instagram.com%'
+    )
+  GROUP BY 1
+)
+SELECT
+  COALESCE(ig.date, ga.date) AS date,
+  ig.ig_reach,
+  ig.ig_follower_delta,
+  COALESCE(ga.ga4_ig_sessions, 0) AS ga4_ig_sessions
+FROM ig_daily AS ig
+FULL OUTER JOIN ga4_daily AS ga
+  ON ig.date = ga.date
+ORDER BY date DESC;</code></pre>
+
+            <p>Už v jednoduchém grafu vedle sebe okamžitě vidíš, který obsah jen sbírá prázdný dosah a který doopravdy přivádí lidi na web.</p>
+
+            <h2 id="cs-lessons">6. Co z dat vypadlo hned první den</h2>
+
+            <p>Hned první běh ukázal učebnicový kontrast: <strong>Reels přinesl víc než dvojnásobný průměrný dosah</strong> než statické posty ve feedu, zatímco <strong>fotky a karusely držely téměř 4× vyšší engagement rate</strong> (celkový vážený ER ~12,9 % na měřených postech). Jeden formát přivádí nové oči, druhý buduje vztah s publikem.</p>
+
+            <p>Nad čistou 3. vrstvou <code>gold_social</code> pak mohou číst všechny nástroje stejně — ať už Metabase, Looker Studio nebo vlastní Streamlit dashboard — bez duplicit a s konzistentními čísly.</p>
+
+            <footer class="article-foot">
+              <a class="button button--ghost button--small" href="/#writing">← Zpět na všechny články</a>
+              <p>Publikováno <time datetime="2026-12-21">21. prosince 2026</time></p>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-contact">
+        <p class="caps-label section-label">Contact</p>
+        <span class="hairline" aria-hidden="true"></span>
+        <h2 class="display footer-title">Let’s connect</h2>
+        <div class="footer-links">
+          <a class="contact-pill contact-pill--li" href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--gh" href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--ig" href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--mail js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email <span class="pill-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-meta">2026 © Tomáš Lukavec · Analytics Engineer</p>
+        <button type="button" class="footer-cookies js-cookie-settings">Cookie settings</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/hero-canvas.js?v=20261220"></script>
+</body>
+</html>

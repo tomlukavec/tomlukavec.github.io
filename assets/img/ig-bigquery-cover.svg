@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Instagram to BigQuery Medallion ELT architecture illustration">
+  <defs>
+    <radialGradient id="glowCyan" cx="22%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#51cefa" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowMint" cx="50%" cy="52%" r="36%">
+      <stop offset="0%" stop-color="#51daa7" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowPink" cx="80%" cy="44%" r="38%">
+      <stop offset="0%" stop-color="#fb78b0" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="stream1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb78b0" stop-opacity="0.85" />
+      <stop offset="45%" stop-color="#51cefa" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#51daa7" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="stream2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#51daa7" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#b58afb" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#fb78b0" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="layerRaw" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#51cefa" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#1353bd" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="layerSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#51daa7" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#51cefa" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="layerGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b58afb" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#fb78b0" stop-opacity="0.12" />
+    </linearGradient>
+    <linearGradient id="topBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#51cefa" />
+      <stop offset="33%" stop-color="#51daa7" />
+      <stop offset="66%" stop-color="#b58afb" />
+      <stop offset="100%" stop-color="#fb78b0" />
+    </linearGradient>
+    <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#f7f7f5" fill-opacity="0.07" />
+    </pattern>
+  </defs>
+
+  <!-- Night background -->
+  <rect width="1600" height="900" fill="#0b0b0d" />
+  <rect width="1600" height="900" fill="url(#dots)" />
+  <rect width="1600" height="900" fill="url(#glowCyan)" />
+  <rect width="1600" height="900" fill="url(#glowMint)" />
+  <rect width="1600" height="900" fill="url(#glowPink)" />
+  <rect x="0" y="0" width="1600" height="6" fill="url(#topBar)" />
+
+  <!-- Subtle flow curves: Source -> Medallion -> Analytics -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 380 310 C 485 310, 505 445, 625 445" stroke="url(#stream1)" stroke-width="2.6" stroke-opacity="0.72" />
+    <path d="M 380 450 C 490 450, 520 450, 625 450" stroke="url(#stream1)" stroke-width="3.2" stroke-opacity="0.88" />
+    <path d="M 380 590 C 485 590, 505 460, 625 460" stroke="url(#stream1)" stroke-width="2.6" stroke-opacity="0.72" />
+
+    <path d="M 975 435 C 1060 435, 1085 355, 1185 355" stroke="url(#stream2)" stroke-width="2.6" stroke-opacity="0.75" />
+    <path d="M 975 450 C 1060 450, 1085 450, 1185 450" stroke="url(#stream2)" stroke-width="3.2" stroke-opacity="0.9" />
+    <path d="M 975 465 C 1060 465, 1085 545, 1185 545" stroke="url(#stream2)" stroke-width="2.6" stroke-opacity="0.75" />
+  </g>
+
+  <!-- Data pulse particles -->
+  <g>
+    <circle cx="495" cy="366" r="4.5" fill="#51cefa" />
+    <circle cx="520" cy="450" r="5" fill="#51daa7" />
+    <circle cx="486" cy="536" r="4.5" fill="#fb78b0" />
+    <circle cx="1078" cy="396" r="4.5" fill="#b58afb" />
+    <circle cx="1095" cy="450" r="5" fill="#fb78b0" />
+    <circle cx="1082" cy="502" r="4.5" fill="#51daa7" />
+  </g>
+
+  <!-- LEFT: Abstract Instagram Media / Story / Account cards -->
+  <g transform="translate(150, 228)">
+    <!-- Card 1: Post -->
+    <rect x="0" y="0" width="228" height="142" rx="18" fill="#141418" stroke="#fb78b0" stroke-opacity="0.42" stroke-width="1.5" />
+    <rect x="20" y="20" width="66" height="66" rx="12" fill="#fb78b0" fill-opacity="0.16" stroke="#fb78b0" stroke-opacity="0.5" stroke-width="1.2" />
+    <circle cx="53" cy="53" r="14" fill="none" stroke="#fb78b0" stroke-width="2" />
+    <circle cx="71" cy="35" r="3" fill="#fb78b0" />
+    <rect x="104" y="28" width="96" height="8" rx="4" fill="#f7f7f5" fill-opacity="0.72" />
+    <rect x="104" y="48" width="70" height="7" rx="3.5" fill="#f7f7f5" fill-opacity="0.28" />
+    <rect x="104" y="66" width="84" height="7" rx="3.5" fill="#51cefa" fill-opacity="0.45" />
+    <rect x="20" y="106" width="188" height="8" rx="4" fill="#f7f7f5" fill-opacity="0.1" />
+    <rect x="20" y="106" width="112" height="8" rx="4" fill="#fb78b0" fill-opacity="0.7" />
+
+    <!-- Card 2: Carousel / Reels -->
+    <rect x="0" y="160" width="228" height="128" rx="18" fill="#141418" stroke="#51cefa" stroke-opacity="0.45" stroke-width="1.5" />
+    <rect x="20" y="22" width="0" height="0" />
+    <rect x="22" y="184" width="44" height="80" rx="10" fill="#51cefa" fill-opacity="0.18" stroke="#51cefa" stroke-opacity="0.55" stroke-width="1.2" />
+    <rect x="76" y="184" width="44" height="80" rx="10" fill="#b58afb" fill-opacity="0.18" stroke="#b58afb" stroke-opacity="0.55" stroke-width="1.2" />
+    <rect x="130" y="184" width="44" height="80" rx="10" fill="#51daa7" fill-opacity="0.18" stroke="#51daa7" stroke-opacity="0.55" stroke-width="1.2" />
+    <polygon points="192,214 192,236 208,225" fill="#51cefa" fill-opacity="0.85" />
+
+    <!-- Card 3: Account & Demographics -->
+    <rect x="0" y="306" width="228" height="136" rx="18" fill="#141418" stroke="#51daa7" stroke-opacity="0.42" stroke-width="1.5" />
+    <circle cx="46" cy="352" r="22" fill="#51daa7" fill-opacity="0.18" stroke="#51daa7" stroke-width="1.6" />
+    <circle cx="46" cy="346" r="7" fill="#51daa7" fill-opacity="0.85" />
+    <path d="M 33 364 C 35 356, 57 356, 59 364" fill="none" stroke="#51daa7" stroke-width="2" stroke-linecap="round" />
+    <rect x="86" y="338" width="110" height="9" rx="4.5" fill="#f7f7f5" fill-opacity="0.7" />
+    <rect x="86" y="357" width="76" height="7" rx="3.5" fill="#f7f7f5" fill-opacity="0.28" />
+    <rect x="24" y="394" width="180" height="7" rx="3.5" fill="#f7f7f5" fill-opacity="0.1" />
+    <rect x="24" y="394" width="144" height="7" rx="3.5" fill="#51daa7" fill-opacity="0.8" />
+    <rect x="24" y="413" width="180" height="7" rx="3.5" fill="#f7f7f5" fill-opacity="0.1" />
+    <rect x="24" y="413" width="64" height="7" rx="3.5" fill="#51cefa" fill-opacity="0.8" />
+  </g>
+
+  <!-- CENTER: Isometric Medallion Architecture (raw -> silver -> gold) -->
+  <g transform="translate(800, 450)">
+    <!-- Bottom slab: Raw -->
+    <polygon points="0,48 175,134 0,220 -175,134" fill="url(#layerRaw)" stroke="#51cefa" stroke-opacity="0.72" stroke-width="1.8" />
+    <polygon points="-175,134 0,220 0,238 -175,152" fill="#0d263b" fill-opacity="0.75" stroke="#51cefa" stroke-opacity="0.35" stroke-width="1.2" />
+    <polygon points="175,134 0,220 0,238 175,152" fill="#0b1d2f" fill-opacity="0.85" stroke="#51cefa" stroke-opacity="0.35" stroke-width="1.2" />
+
+    <!-- Middle slab: Silver -->
+    <polygon points="0,-62 175,24 0,110 -175,24" fill="url(#layerSilver)" stroke="#51daa7" stroke-opacity="0.8" stroke-width="1.8" />
+    <polygon points="-175,24 0,110 0,128 -175,42" fill="#0e2b25" fill-opacity="0.75" stroke="#51daa7" stroke-opacity="0.38" stroke-width="1.2" />
+    <polygon points="175,24 0,110 0,128 175,42" fill="#0b221e" fill-opacity="0.85" stroke="#51daa7" stroke-opacity="0.38" stroke-width="1.2" />
+
+    <!-- Top slab: Gold -->
+    <polygon points="0,-174 175,-88 0,-2 -175,-88" fill="url(#layerGold)" stroke="#b58afb" stroke-opacity="0.88" stroke-width="2" />
+    <polygon points="-175,-88 0,-2 0,16 -175,-70" fill="#23193b" fill-opacity="0.78" stroke="#b58afb" stroke-opacity="0.4" stroke-width="1.2" />
+    <polygon points="175,-88 0,-2 0,16 175,-70" fill="#1e1530" fill-opacity="0.88" stroke="#fb78b0" stroke-opacity="0.4" stroke-width="1.2" />
+
+    <!-- Vertical glowing pillar axes -->
+    <line x1="0" y1="-88" x2="0" y2="134" stroke="#f7f7f5" stroke-opacity="0.18" stroke-dasharray="5 6" stroke-width="1.5" />
+    <circle cx="0" cy="-88" r="8" fill="#fb78b0" />
+    <circle cx="0" cy="-88" r="16" fill="#fb78b0" fill-opacity="0.2" />
+    <circle cx="0" cy="24" r="7" fill="#51daa7" />
+    <circle cx="0" cy="134" r="7" fill="#51cefa" />
+
+    <!-- Minimal isometric grid lines on top gold slab -->
+    <line x1="-87" y1="-131" x2="88" y2="-45" stroke="#f7f7f5" stroke-opacity="0.14" stroke-width="1" />
+    <line x1="-87" y1="-45" x2="88" y2="-131" stroke="#f7f7f5" stroke-opacity="0.14" stroke-width="1" />
+  </g>
+
+  <!-- RIGHT: Minimal crisp analytics dashboard card -->
+  <g transform="translate(1185, 240)">
+    <rect x="0" y="0" width="265" height="420" rx="22" fill="#141418" stroke="#b58afb" stroke-opacity="0.45" stroke-width="1.6" />
+    <!-- Top bars -->
+    <rect x="26" y="28" width="90" height="8" rx="4" fill="#f7f7f5" fill-opacity="0.72" />
+    <circle cx="226" cy="32" r="5" fill="#51daa7" />
+    <line x1="26" y1="54" x2="239" y2="54" stroke="#f7f7f5" stroke-opacity="0.09" stroke-width="1" />
+
+    <!-- Mini KPI pills -->
+    <rect x="26" y="74" width="100" height="58" rx="12" fill="#1d1d24" stroke="#f7f7f5" stroke-opacity="0.08" />
+    <rect x="40" y="90" width="44" height="6" rx="3" fill="#51cefa" fill-opacity="0.7" />
+    <rect x="40" y="106" width="62" height="10" rx="4" fill="#f7f7f5" fill-opacity="0.82" />
+
+    <rect x="139" y="74" width="100" height="58" rx="12" fill="#1d1d24" stroke="#f7f7f5" stroke-opacity="0.08" />
+    <rect x="153" y="90" width="44" height="6" rx="3" fill="#fb78b0" fill-opacity="0.75" />
+    <rect x="153" y="106" width="56" height="10" rx="4" fill="#f7f7f5" fill-opacity="0.82" />
+
+    <!-- Bar chart -->
+    <g transform="translate(26, 162)">
+      <rect x="0" y="54" width="24" height="56" rx="6" fill="#51cefa" fill-opacity="0.65" />
+      <rect x="34" y="28" width="24" height="82" rx="6" fill="#51daa7" fill-opacity="0.82" />
+      <rect x="68" y="42" width="24" height="68" rx="6" fill="#b58afb" fill-opacity="0.82" />
+      <rect x="102" y="14" width="24" height="96" rx="6" fill="#fb78b0" fill-opacity="0.88" />
+      <rect x="136" y="34" width="24" height="76" rx="6" fill="#51cefa" fill-opacity="0.75" />
+      <rect x="170" y="4" width="24" height="106" rx="6" fill="#51daa7" fill-opacity="0.92" />
+      <line x1="0" y1="114" x2="213" y2="114" stroke="#f7f7f5" stroke-opacity="0.1" stroke-width="1" />
+    </g>
+
+    <!-- Smooth trend line -->
+    <g transform="translate(26, 304)">
+      <path d="M 0 72 C 35 66, 52 38, 86 44 C 118 50, 138 18, 168 24 C 190 28, 200 10, 213 6"
+            fill="none" stroke="url(#stream2)" stroke-width="3.2" stroke-linecap="round" />
+      <circle cx="86" cy="44" r="4.5" fill="#b58afb" />
+      <circle cx="168" cy="24" r="4.5" fill="#fb78b0" />
+      <circle cx="213" cy="6" r="5.5" fill="#51daa7" />
+      <line x1="0" y1="86" x2="213" y2="86" stroke="#f7f7f5" stroke-opacity="0.08" stroke-width="1" />
+    </g>
+  </g>
+</svg>
