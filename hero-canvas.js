@@ -30,9 +30,19 @@
   // 2. Sticky header state + reading progress on articles
   var nav = document.querySelector(".site-nav");
   var progress = document.querySelector(".read-progress");
+  var brandStr = document.body.classList.contains("page-home")
+    ? document.querySelector(".brand-sql .str")
+    : null;
+  var writingSection = brandStr ? document.getElementById("writing") : null;
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
     if (nav) nav.classList.toggle("is-scrolled", y > 16);
+    if (brandStr && writingSection) {
+      var rect = writingSection.getBoundingClientRect();
+      var inBlog = rect.top <= 160 && rect.bottom > 120;
+      var target = inBlog ? "'blog'" : "'home'";
+      if (brandStr.textContent !== target) brandStr.textContent = target;
+    }
     if (progress) {
       var max = document.documentElement.scrollHeight - window.innerHeight;
       var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
@@ -117,7 +127,7 @@
       var d = langSwitch.getAttribute("data-desc-" + lang);
       if (desc && d) desc.setAttribute("content", d);
       if (fromUser) {
-        try { localStorage.setItem("tl_lang", lang); } catch (e) {}
+        try { localStorage.setItem("tl_lang", lang); } catch (e) { }
         var url = new URL(window.location.href);
         if (lang === "cs") url.searchParams.set("lang", "cs");
         else url.searchParams.delete("lang");
@@ -130,7 +140,7 @@
     var q = new URLSearchParams(window.location.search).get("lang");
     if (q === "cs" || q === "en") initial = q;
     else {
-      try { if (localStorage.getItem("tl_lang") === "cs") initial = "cs"; } catch (e) {}
+      try { if (localStorage.getItem("tl_lang") === "cs") initial = "cs"; } catch (e) { }
     }
     if (initial !== "en") setLang(initial, false);
     langSwitch.addEventListener("click", function (e) {
@@ -171,9 +181,9 @@
     var c0 = PALETTE[i0], c1 = PALETTE[i1];
     colorOf.push(
       "rgb(" +
-        Math.round(c0[0] + (c1[0] - c0[0]) * f) + "," +
-        Math.round(c0[1] + (c1[1] - c0[1]) * f) + "," +
-        Math.round(c0[2] + (c1[2] - c0[2]) * f) + ")"
+      Math.round(c0[0] + (c1[0] - c0[0]) * f) + "," +
+      Math.round(c0[1] + (c1[1] - c0[1]) * f) + "," +
+      Math.round(c0[2] + (c1[2] - c0[2]) * f) + ")"
     );
   }
   // one glyph list per (colour, alpha) pair, so a frame needs ~240 fills, not 10 000
@@ -181,8 +191,8 @@
   for (var k = 0; k < COLOR_BUCKETS * ALPHA_LEVELS; k++) batches.push([]);
 
   var rain = [];
-  // a dense field; weak devices get thinned out after the first frames (see frame())
-  var densityScale = 1, costSum = 0, costN = 0, warm = 0, measuring = true;
+  // lighter density from the very first frame (no sudden jump from dense to sparse)
+  var densityScale = 0.55;
   var orbs = [];
 
   // Bloom: the frame is shrunk to a small canvas and drawn back blurred
@@ -395,7 +405,7 @@
     var y = window.scrollY || window.pageYOffset;
     var vh = window.innerHeight || H;
     var scrollT = Math.min(1, Math.max(0, y / (vh * 0.9)));
-    var dim = 1 - scrollT * 0.45;
+    var dim = (1 - scrollT * 0.45) * 0.78;
     var labelReveal = 1 - Math.min(1, y / (vh * 0.45));
 
     pointer.nx += (pointer.tnx - pointer.nx) * 0.05;
@@ -633,36 +643,11 @@
     // at most ~60 fps (120 Hz screens would otherwise draw twice as often),
     // ~30 fps once the hero is scrolled away and the field is only a backdrop
     if (now - last < (scrolledAway ? 30 : 14)) return;
-    var gap = last ? now - last : 16.7;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     frameDt = 0.016 * dt;
     time += frameDt;
     draw(false);
-    // weak devices: watch the real frame interval (it includes painting the canvas)
-    // and thin the field out, twice at most
-    if (measuring && !scrolledAway) {
-      if (warm < 30) {
-        warm++;
-      } else {
-        costSum += Math.min(gap, 100);
-        if (++costN === 60) {
-          if (costSum / 60 > 21) {
-            var next = densityScale === 1 ? 0.55 : 0.3;
-            var keep = next / densityScale;
-            rain.forEach(function (ly) {
-              ly.cols = ly.cols.filter(function () { return Math.random() < keep; });
-            });
-            densityScale = next;
-            measuring = next > 0.3;
-          } else {
-            measuring = false;
-          }
-          costSum = 0;
-          costN = 0;
-        }
-      }
-    }
   }
 
   // Typed messages in the agent note
@@ -712,9 +697,9 @@
     if (e.pointerType === "touch") return;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
+    pointer.active = true;
     pointer.tnx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
     pointer.tny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    pointer.active = true;
   });
   document.addEventListener("pointerleave", function () {
     pointer.active = false;
@@ -751,7 +736,7 @@
   function updateConsent(granted) {
     try {
       localStorage.setItem(KEY, granted ? "granted" : "denied");
-    } catch (e) {}
+    } catch (e) { }
 
     window.dataLayer = window.dataLayer || [];
     function gtag() {
