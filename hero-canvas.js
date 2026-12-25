@@ -30,17 +30,31 @@
   // 2. Sticky header state + reading progress on articles
   var nav = document.querySelector(".site-nav");
   var progress = document.querySelector(".read-progress");
-  var brandStr = document.body.classList.contains("page-home")
-    ? document.querySelector(".brand-sql .str")
+  var brandStr = document.querySelector(".brand-sql .str");
+  var baseBrandStr = brandStr ? brandStr.textContent : "";
+  var writingSection = document.body.classList.contains("page-home")
+    ? document.getElementById("writing")
     : null;
-  var writingSection = brandStr ? document.getElementById("writing") : null;
+  var contactSection = document.getElementById("contact");
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
     if (nav) nav.classList.toggle("is-scrolled", y > 16);
-    if (brandStr && writingSection) {
-      var rect = writingSection.getBoundingClientRect();
-      var inBlog = rect.top <= 160 && rect.bottom > 120;
-      var target = inBlog ? "'blog'" : "'home'";
+    if (brandStr) {
+      var target = baseBrandStr;
+      var nearBottom =
+        y > 0 &&
+        y + window.innerHeight >= document.documentElement.scrollHeight - 40;
+      var inContact =
+        contactSection &&
+        (nearBottom ||
+          contactSection.getBoundingClientRect().top <=
+            window.innerHeight * 0.65);
+      if (inContact) {
+        target = "'contact'";
+      } else if (writingSection) {
+        var rect = writingSection.getBoundingClientRect();
+        if (rect.top <= 160 && rect.bottom > 120) target = "'blog'";
+      }
       if (brandStr.textContent !== target) brandStr.textContent = target;
     }
     if (progress) {
