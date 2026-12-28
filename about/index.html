@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <!-- Google Consent Mode v2 default (before GTM) -->
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    (function(){
+    function gtag() { dataLayer.push(arguments); }
+    (function () {
       var saved = null;
-      try { saved = localStorage.getItem('tl_cookie_consent'); } catch (e) {}
+      try { saved = localStorage.getItem('tl_cookie_consent'); } catch (e) { }
       gtag('consent', 'default', {
         analytics_storage: saved === 'granted' ? 'granted' : 'denied',
         ad_storage: 'denied',
@@ -19,11 +20,14 @@
     })();
   </script>
   <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-WXMFMXT');</script>
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-WXMFMXT');</script>
   <!-- End Google Tag Manager -->
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,13 +43,16 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261235" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Kadwa:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=20261243" />
 </head>
+
 <body>
   <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXMFMXT"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXMFMXT" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
 
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,10 +63,12 @@
   <nav class="site-nav" aria-label="Primary">
     <div class="container nav-inner">
       <a class="brand" href="/" aria-label="Tomáš Lukavec, home">
-        <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch" data-text="TL">TL</span></span></span>
+        <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch"
+              data-text="TL">TL</span></span></span>
         <span class="brand-text brand-sql">
           <span class="brand-line"><span class="kw">SELECT</span> * <span class="kw">FROM</span></span>
-          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'about'</span>])<span class="brand-cursor"></span></span>
+          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'about'</span>])<span
+              class="brand-cursor"></span></span>
         </span>
       </a>
       <div class="nav-links">
@@ -92,7 +101,7 @@
     <section class="section">
       <div class="container">
         <article class="card card--solid prose about-card rise" style="--i:5">
-          <h2>Background &amp; Work</h2>
+          <h2>Professional Experience</h2>
           <div class="stack-groups fact-groups">
             <div class="stack-box fact-box fact-box--ae">
               <h3>E-commerce</h3>
@@ -100,58 +109,71 @@
               <p class="fact-role">Data Analyst, BI</p>
             </div>
             <div class="stack-box fact-box fact-box--da">
-              <h3>Banking</h3>
+              <h3>Finance</h3>
               <p class="fact-title">Česká spořitelna</p>
               <p class="fact-role">Data Specialist, BI</p>
             </div>
             <div class="stack-box fact-box fact-box--ds">
               <h3>Streaming</h3>
-              <p class="fact-title">Oneplay <span class="fact-aside">(TV Nova)</span></p>
+              <p class="fact-title">TV Nova <span class="fact-aside">(Oneplay)</span></p>
               <p class="fact-role">Analytics Engineer, BI</p>
             </div>
           </div>
           <p>
-            I’m an analytics engineer focusing on web analytics. I’ve worked across three quite different worlds: e-commerce, banking, and now television and the environment of an SVOD streaming platform. The thing they have in common is that none of them can answer its most important questions without clean measurement underneath.
+            I’m an analytics engineer with over 3 years of experience focusing on web analytics, data modelling, and
+            measurement integrity. Most of my day-to-day work revolves around turning raw tracking data in BigQuery and
+            dbt into clean, reliable models, such as custom channel groupings and conversion funnels, and keeping
+            tracking accurate across web, mobile, and smart TV releases, including cookie consent setups.
           </p>
           <p>
-            Day to day I work with SQL and Python, BigQuery, dbt, Airflow, Google Analytics, Google Data Studio, Power BI and Tableau, and I like building things end to end, from extraction and data modelling to the dashboard someone finally looks at. What interests me most is the measurement layer itself: user tracking, server-side measurement and identity stitching. I also work a lot on measuring the performance of social media and marketing channels. In practice that means turning raw GA4 exports into models people can trust: sessions with a custom channel grouping, conversion funnels, and matching online purchases to CRM records so that marketing and finance work with the same numbers.
-          </p>
-          <p>
-            The other half of the job is keeping the tracking itself honest. With every app release on web, mobile and smart TVs I check what changed in the data, catch events that break or quietly change their meaning, and try to spot the problem on staging before it reaches production.
+            Outside of my main role, I enjoy building smaller end-to-end projects from API ingestion to dashboards,
+            experimenting with automation, and writing up what I learn along the way.
           </p>
 
-          <div class="stack-groups stack-groups--tools">
-            <div class="stack-box">
+          <h2>Tools &amp; Stack</h2>
+          <div class="stack-rows">
+            <div class="stack-row">
               <h3>Data &amp; Modelling</h3>
-              <div class="chips chips--list">
+              <div class="chips">
                 <span class="chip chip--da">BigQuery</span>
-                <span class="chip chip--de">Airflow</span>
-                <span class="chip chip--de">Mage.ai</span>
-                <span class="chip">Python</span>
                 <span class="chip chip--ae">SQL</span>
                 <span class="chip chip--ae">dbt</span>
+                <span class="chip chip--ae">Python</span>
+                <span class="chip chip--de">Airflow</span>
+                <span class="chip chip--de">Mage.ai</span>
+                <span class="chip chip--ae">PowerDesigner</span>
               </div>
             </div>
-            <div class="stack-box">
+            <div class="stack-row">
               <h3>Measurement &amp; BI</h3>
-              <div class="chips chips--list">
-                <span class="chip chip--ds">Social Media Analytics</span>
-                <span class="chip chip--da">Google Analytics 4</span>
-                <span class="chip">Google Data Studio</span>
-                <span class="chip chip--ae">Server-side GTM</span>
-                <span class="chip">Streamlit</span>
-                <span class="chip">Power BI</span>
-                <span class="chip">Tableau</span>
+              <div class="chips">
+                <span class="chip chip--da">GA4</span>
+                <span class="chip chip--da">GTM</span>
+                <span class="chip chip--ds">Meta Graph API</span>
+                <span class="chip chip--da">Data Studio</span>
+                <span class="chip chip--da">Streamlit</span>
+                <span class="chip chip--da">Tableau</span>
               </div>
             </div>
-            <div class="stack-box">
+            <div class="stack-row">
               <h3>Automation &amp; AI</h3>
-              <div class="chips chips--list">
-                <span class="chip chip--de">Agentic workflows</span>
-                <span class="chip chip--da">VPS (Linux)</span>
-                <span class="chip chip--da">Docker</span>
-                <span class="chip chip--ae">Ollama</span>
-                <span class="chip chip--ds">n8n</span>
+              <div class="chips">
+                <span class="chip chip--de">GitHub Actions</span>
+                <span class="chip chip--de">n8n</span>
+                <span class="chip chip--ds">Ollama</span>
+                <span class="chip chip--ds">Claude Code</span>
+                <span class="chip chip--ds">Antigravity</span>
+              </div>
+            </div>
+            <div class="stack-row">
+              <h3>Infra &amp; Delivery</h3>
+              <div class="chips">
+                <span class="chip chip--de">Docker</span>
+                <span class="chip chip--de">VPS</span>
+                <span class="chip chip--de">Git / GitHub</span>
+                <span class="chip">Azure DevOps</span>
+                <span class="chip">Jira</span>
+                <span class="chip">Confluence</span>
               </div>
             </div>
           </div>
@@ -159,28 +181,38 @@
           <h2>Education</h2>
           <div class="stack-groups fact-groups">
             <div class="stack-box fact-box fact-box--de">
-              <h3>Sociology</h3>
+              <h3>Alma mater</h3>
               <p class="fact-title">Charles University in Prague</p>
+            </div>
+            <div class="stack-box fact-box fact-box--ae">
+              <h3>Study abroad</h3>
+              <p class="fact-title">University of Oregon</p>
             </div>
             <div class="stack-box fact-box fact-box--da">
               <h3>Research year</h3>
               <p class="fact-title">University of Colorado Denver</p>
             </div>
-            <div class="stack-box fact-box fact-box--ae">
-              <h3>Exchange semester</h3>
-              <p class="fact-title">University of Oregon</p>
-            </div>
           </div>
           <p>
-            I studied Sociology at Charles University in Prague. That’s where the analytical groundwork comes from: statistics, research methods and the methodology of science, hypothesis testing, and mixed-method research design combining quantitative and qualitative data, mostly in IBM SPSS. It’s also where I picked up the habit of asking how data came into existence before trusting what it says. During my studies I spent a semester at the University of Oregon (exchange scholar) and a year at the University of Colorado Denver (visiting researcher).
+            I studied Sociology at Charles University in Prague. That’s where the analytical groundwork comes from:
+            statistics, research methods and the methodology of science, hypothesis testing, and mixed-method research
+            design combining quantitative and qualitative data, mostly in IBM SPSS. It’s also where I picked up the
+            habit of asking how data came into existence before trusting what it says. During my studies I spent a
+            semester at the University of Oregon (exchange scholar) and a year at the University of Colorado Denver
+            (visiting researcher).
           </p>
 
           <h2>This website</h2>
           <p>
-            This site is a portfolio of my work and a place to write up side projects. It’s also where I test the deployment of measurement tags, so if you inspect the page and find something odd, that’s probably the point.
+            This site is a portfolio of my work and a place to write up side projects. It’s also where I test the
+            deployment of measurement tags, so if you inspect the page and find something odd, that’s probably the
+            point.
           </p>
           <p>
-            Let's connect on <a href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn</a>, check out my <a href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub</a>, or reach out via <a class="js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">email</a>.
+            Let's connect on <a href="https://www.linkedin.com/in/tomlukavec" target="_blank"
+              rel="noopener">LinkedIn</a>, check out my <a href="https://github.com/tomlukavec" target="_blank"
+              rel="noopener">GitHub</a>, or reach out via <a class="js-mail" href="#" data-u="tom.lukavec"
+              data-d="icloud.com">email</a>.
           </p>
         </article>
       </div>
@@ -194,10 +226,14 @@
         <span class="hairline" aria-hidden="true"></span>
         <h2 class="display footer-title">Let’s connect</h2>
         <div class="footer-links">
-          <a class="contact-pill contact-pill--li" href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--gh" href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--ig" href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--mail js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--li" href="https://www.linkedin.com/in/tomlukavec" target="_blank"
+            rel="noopener">LinkedIn <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--gh" href="https://github.com/tomlukavec" target="_blank"
+            rel="noopener">GitHub <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--ig" href="https://www.instagram.com/tom.lukavec" target="_blank"
+            rel="noopener">Instagram <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill contact-pill--mail js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email
+            <span class="pill-arrow" aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -209,4 +245,5 @@
 
   <script src="/hero-canvas.js?v=20261240"></script>
 </body>
+
 </html>
