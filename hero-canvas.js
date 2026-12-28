@@ -183,8 +183,8 @@
     [150, 118, 240],
     [78, 82, 210]
   ];
-  var COLOR_BUCKETS = 40;
-  var ALPHA_LEVELS = 6;
+  var COLOR_BUCKETS = 16;
+  var ALPHA_LEVELS = 4;
   var colorOf = [];
   for (var b = 0; b < COLOR_BUCKETS; b++) {
     var t = (b / COLOR_BUCKETS) * PALETTE.length;
@@ -209,9 +209,7 @@
   var densityScale = 0.55;
   var orbs = [];
 
-  // Bloom: the frame is shrunk to a small canvas and drawn back blurred
-  var bloomH = document.createElement("canvas");
-  var bctxH = bloomH.getContext("2d");
+  // Bloom: shrink straight to 1/4 and 1/8 (fast bilinear, no heavy 1/2 high-quality pass)
   var bloomA = document.createElement("canvas");
   var bloomB = document.createElement("canvas");
   var bctxA = bloomA.getContext("2d");
@@ -388,8 +386,8 @@
   }
 
   function resize() {
-    // 1.5x is visually the same for soft glowing dots and saves ~45% pixels on retina
-    var newDPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    // DPR 1 keeps glowing pixel rain crisp while cutting pixel count by ~55% on retina
+    var newDPR = 1;
     var newW = window.innerWidth;
     var newH = Math.max(window.innerHeight, field.clientHeight || 0);
     // phones fire resize when the address bar slides away; the field is 100lvh,
@@ -401,8 +399,6 @@
     H = newH;
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
-    bloomH.width = Math.max(1, Math.round(W / 2));
-    bloomH.height = Math.max(1, Math.round(H / 2));
     bloomA.width = Math.max(1, Math.round(W / 4));
     bloomA.height = Math.max(1, Math.round(H / 4));
     bloomB.width = Math.max(1, Math.round(W / 8));
@@ -579,21 +575,17 @@
       }
     }
 
-    // Bloom pass: shrink the frame twice and add it back blurred
+    // Bloom pass: shrink straight to 1/4 and 1/8 and add back blurred (much faster on CPU/GPU)
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    bctxH.globalCompositeOperation = "copy";
-    bctxH.imageSmoothingQuality = "high";
-    bctxH.drawImage(canvas, 0, 0, bloomH.width, bloomH.height);
     bctxA.globalCompositeOperation = "copy";
-    // an exact 2:1 step, plain bilinear already averages it
-    bctxA.drawImage(bloomH, 0, 0, bloomA.width, bloomA.height);
+    bctxA.drawImage(canvas, 0, 0, bloomA.width, bloomA.height);
     bctxB.globalCompositeOperation = "copy";
     bctxB.drawImage(bloomA, 0, 0, bloomB.width, bloomB.height);
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.62;
+    ctx.globalAlpha = 0.56;
     ctx.drawImage(bloomA, 0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 0.72;
+    ctx.globalAlpha = 0.66;
     ctx.drawImage(bloomB, 0, 0, canvas.width, canvas.height);
 
     // Black voids: a few slowly drifting patches of pure black, drawn last
@@ -620,8 +612,8 @@
       return;
     }
     var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
-    // at most ~60 fps in the hero, ~30 fps when scrolled down so it stays alive without wasting battery
-    if (now - last < (scrolledAway ? 30 : 14)) return;
+    // ~40 fps in hero and ~22 fps when scrolled down keeps rain smooth while slashing TBT/CPU work
+    if (now - last < (scrolledAway ? 45 : 24)) return;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     frameDt = 0.016 * dt;
