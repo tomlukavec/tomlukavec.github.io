@@ -518,17 +518,6 @@
     }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    // Bright pulsing stars
-    for (var oi = 0; oi < orbs.length; oi++) {
-      var ob = orbs[oi];
-      var pulse = staticFrame ? 1 : 0.75 + 0.25 * Math.sin(time * 0.9 + ob.ph);
-      var ox = ob.x * W + pointer.nx * 30 * ob.depth;
-      var oy = ob.y * H + pointer.ny * 30 * ob.depth;
-      var orr = ob.r * pulse;
-      ctx.globalAlpha = dim;
-      ctx.drawImage(glowSprite(ob.c, 0.62, true), ox - orr, oy - orr, orr * 2, orr * 2);
-    }
-
     // Glowing nodes + their labels, falling with the rain, on wide screens only:
     // on phones the hero text fills the screen and the labels just get in the way
     if (withLabels && !wide) {
