@@ -741,7 +741,7 @@
     var status = saved
       ? '<p class="cookie-status">Current choice: ' + (saved === "granted" ? "allowed" : "declined") + "</p>"
       : "";
-    banner = document.createElement("aside");
+    banner = document.createElement("div");
     banner.className = "cookie-banner";
     banner.setAttribute("role", "dialog");
     banner.setAttribute("aria-label", "Cookie consent");
