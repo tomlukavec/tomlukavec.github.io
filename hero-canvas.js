@@ -432,30 +432,7 @@
     ctx.globalCompositeOperation = "lighter";
 
     var wide = W > 900;
-    var cx = W * (wide ? 0.6 : 0.55) + pointer.nx * 18;
-    var cy = H * 0.52 + pointer.ny * 12;
-    var R = wide ? Math.max(W * 0.31, H * 0.47) : Math.max(W * 0.66, H * 0.32);
-
-    // Nebula clouds drifting slowly around the bands
-    var clouds = [
-      [0.08, -0.18, 1.0, PALETTE[2], 0.15],
-      [-0.55, 0.32, 0.85, PALETTE[3], 0.1],
-      [0.62, 0.42, 0.8, PALETTE[4], 0.11],
-      [-0.2, -0.62, 0.75, PALETTE[0], 0.08],
-      [-1.3, -0.25, 0.95, PALETTE[4], 0.08],
-      [-1.05, 0.72, 0.8, PALETTE[2], 0.07],
-      [0.95, -0.6, 0.7, PALETTE[1], 0.06]
-    ];
-    for (var ci = 0; ci < clouds.length; ci++) {
-      var cl = clouds[ci];
-      var drift = staticFrame ? 0 : Math.sin(time * 0.12 + ci * 1.7) * 0.06;
-      var gx0 = cx + (cl[0] + drift) * R;
-      var gy0 = cy + (cl[1] - drift) * R;
-      var gr = cl[2] * R;
-      // pre-rendered soft sprite instead of a new gradient every frame
-      ctx.globalAlpha = Math.min(1, dim * cl[4] / 0.22);
-      ctx.drawImage(glowSprite(cl[3], 0.22, false), gx0 - gr, gy0 - gr, gr * 2, gr * 2);
-    }
+    // Nebula clouds moved to CSS radial-gradients on .field::before for better GPU perf
 
     // The cursor bends the columns around itself, like a finger in running water.
     // The bend follows the pointer with a little lag and grows in and out softly.
@@ -649,14 +626,14 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden) {
+    var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
+    // pause redraws completely when tab is hidden or hero is scrolled out of view
+    if (document.hidden || scrolledAway) {
       last = now;
       return;
     }
-    var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
-    // at most ~60 fps (120 Hz screens would otherwise draw twice as often),
-    // ~30 fps once the hero is scrolled away and the field is only a backdrop
-    if (now - last < (scrolledAway ? 30 : 14)) return;
+    // at most ~60 fps (120 Hz screens would otherwise draw twice as often)
+    if (now - last < 14) return;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     frameDt = 0.016 * dt;

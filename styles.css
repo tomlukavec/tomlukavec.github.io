@@ -186,8 +186,13 @@ p {
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 60% 38% at 74% 88%, rgba(82, 151, 252, 0.07), transparent 72%),
-    radial-gradient(ellipse 45% 35% at 12% 8%, rgba(120, 110, 240, 0.04), transparent 70%);
+    radial-gradient(ellipse 46% 48% at 62% 44%, rgba(82, 151, 252, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 42% at 38% 66%, rgba(150, 118, 240, 0.10), transparent 70%),
+    radial-gradient(ellipse 38% 40% at 84% 72%, rgba(78, 82, 210, 0.11), transparent 70%),
+    radial-gradient(ellipse 36% 38% at 52% 24%, rgba(62, 230, 255, 0.08), transparent 70%),
+    radial-gradient(ellipse 44% 46% at 14% 40%, rgba(78, 82, 210, 0.08), transparent 70%),
+    radial-gradient(ellipse 38% 36% at 22% 84%, rgba(82, 151, 252, 0.07), transparent 70%),
+    radial-gradient(ellipse 34% 34% at 92% 24%, rgba(81, 218, 167, 0.06), transparent 70%);
 }
 
 .field::after {
@@ -593,15 +598,13 @@ p {
   text-align: center;
 }
 
-/* soft dark scrim so the text always reads over the field */
+/* soft dark scrim so the text always reads over the field (no GPU blur) */
 .hero-inner::before {
   content: "";
   position: absolute;
-  inset: 6% 12%;
+  inset: -6% 0%;
   z-index: -1;
-  border-radius: 50%;
-  background: rgba(18, 18, 17, 0.7);
-  filter: blur(64px);
+  background: radial-gradient(ellipse 52% 50% at 50% 50%, rgba(18, 18, 17, 0.72) 0%, rgba(18, 18, 17, 0.35) 55%, transparent 100%);
   pointer-events: none;
 }
 
