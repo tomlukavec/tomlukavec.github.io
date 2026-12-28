@@ -581,6 +581,8 @@ p {
   inset: 0;
   opacity: 0;
   pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
   text-shadow: none;
 }
 
@@ -866,6 +868,13 @@ p {
     0 0 0.12em rgba(62, 230, 255, 0.3),
     0 0 0.32em rgba(255, 63, 164, 0.16),
     0 0 0.6em rgba(11, 11, 13, 0.6);
+}
+
+.hero-name ::selection,
+.hero-tagline ::selection {
+  background: var(--accent);
+  color: #fff;
+  text-shadow: none;
 }
 
 .hero-name>span {
