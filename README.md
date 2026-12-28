@@ -16,7 +16,6 @@ portfolio/          projects
 about/              about me
 spz-na-prani/       project write-up: Custom license plates, EN and CS (2026)
 students-abroad-cu-denver/  post: Students abroad, CU Denver (2023)
-BLOG_2/             redirect to the old URL of the CU Denver post
 hello_world/        post: Hello World! (2022)
 novinka/            standalone page (built Vite app, not indexed)
 styles.css          all styles, design tokens at the top
