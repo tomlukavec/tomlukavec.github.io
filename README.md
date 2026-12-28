@@ -56,9 +56,7 @@ stored in `localStorage` under `tl_cookie_consent` and can be changed from the
 ## Design
 
 Dark background with an animated band of particles, white glass cards and the
-Kadwa, Lora, Teachers and JetBrains Mono typefaces. The visual language is
-inspired by [agenticanalytics.cz](https://agenticanalytics.cz/). All animations
-respect `prefers-reduced-motion`.
+Kadwa, Lora and JetBrains Mono typefaces.
 
 ---
 

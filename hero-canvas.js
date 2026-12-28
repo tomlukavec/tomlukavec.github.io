@@ -626,14 +626,13 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
-    var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
-    // pause redraws completely when tab is hidden or hero is scrolled out of view
-    if (document.hidden || scrolledAway) {
+    if (document.hidden) {
       last = now;
       return;
     }
-    // at most ~60 fps (120 Hz screens would otherwise draw twice as often)
-    if (now - last < 14) return;
+    var scrolledAway = (window.scrollY || window.pageYOffset) > (window.innerHeight || 800) * 0.9;
+    // at most ~60 fps in the hero, ~30 fps when scrolled down so it stays alive without wasting battery
+    if (now - last < (scrolledAway ? 30 : 14)) return;
     var dt = last ? Math.min(50, now - last) / 16.67 : 1;
     last = now;
     frameDt = 0.016 * dt;
