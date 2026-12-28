@@ -17,7 +17,6 @@ about/              about me
 spz-na-prani/       project write-up: Custom license plates, EN and CS (2026)
 students-abroad/  post: Students abroad, CU Denver (2023)
 hello_world/        post: Hello World! (2022)
-novinka/            standalone page (built Vite app, not indexed)
 styles.css          all styles, design tokens at the top
 hero-canvas.js      background particle field, scroll reveal, reading progress, cookie consent
 assets/img/         images and favicons
