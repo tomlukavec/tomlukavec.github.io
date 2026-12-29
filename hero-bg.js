@@ -1,8 +1,8 @@
-// Background field: a live streamgraph of traffic by channel, the kind of
-// chart an analytics engineer builds every week. History flows in from the
-// left, a dashed "now" line marks the present and a dotted forecast fades out
-// to the right. The cursor (or a finger) reads the chart like a tooltip.
-// One full-screen fragment shader (WebGL2); without WebGL the CSS gradient of
+// Background field: data flowing the way an analytics engineer moves it.
+// On the left raw events blink in at random, in the middle they line up in
+// staging lanes, on the right they settle into the smooth lines of a mart
+// chart. The cursor (or a finger) bends the flow like a lens.
+// GPU particles with soft trails (WebGL2); without WebGL the CSS gradient of
 // .field stays as a static background.
 (function () {
   "use strict";
@@ -17,7 +17,7 @@
   function hex(h) {
     return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255];
   }
-  // background, neutral grid, then the logo ramp cyan -> blue -> violet -> magenta
+  // background, neutral raw events, then the logo ramp cyan -> blue -> violet -> magenta
   var P = {
     bg: hex("#0a0a0c"),
     raw: hex("#8a90a0"),
@@ -37,7 +37,8 @@
     return "rgba(" + Math.round(c[0] * 255) + "," + Math.round(c[1] * 255) + "," + Math.round(c[2] * 255) + "," + a + ")";
   }
 
-  var VS =
+  // ---------------------------------------------------------------- shaders
+  var FULLSCREEN_VS =
     "#version 300 es\n" +
     "out vec2 vUv;\n" +
     "void main(){\n" +
@@ -46,100 +47,137 @@
     "  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n" +
     "}\n";
 
-  var FS =
+  // fades the previous frame a little: that is what leaves the trails
+  var FADE_FS =
     "#version 300 es\n" +
     "precision highp float;\n" +
-    "uniform vec2 uRes;\n" +          // css px
-    "uniform float uScale;\n" +       // device px per css px
+    "uniform sampler2D uPrev;\n" +
+    "uniform float uFade;\n" +
+    "in vec2 vUv;\n" +
+    "out vec4 o;\n" +
+    "void main(){\n" +
+    "  vec4 c = texture(uPrev, vUv);\n" +
+    "  o = max(c * uFade - vec4(0.0012), vec4(0.0));\n" +
+    "}\n";
+
+  // every particle is one event; its path is computed from its seed and the time
+  var PARTICLE_VS =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "in vec4 aSeed;\n" +
     "uniform float uTime;\n" +
-    "uniform vec2 uMouse;\n" +        // css px
+    "uniform vec2 uRes;\n" +
+    "uniform vec2 uMouse;\n" +
     "uniform float uMouseStr;\n" +
-    "uniform float uMobile;\n" +
-    "uniform vec3 uBg;\n" +
+    "uniform float uScale;\n" +
+    "uniform float uScroll;\n" +
+    "uniform float uLanes;\n" +
+    "uniform float uBundles;\n" +
+    "uniform float uPass;\n" +
     "uniform vec3 uRaw;\n" +
     "uniform vec3 uC1;\n" +
     "uniform vec3 uC2;\n" +
     "uniform vec3 uC3;\n" +
     "uniform vec3 uC4;\n" +
-    "uniform vec3 uMask;\n" +         // centre x, y (share of the screen), strength
-    "uniform vec2 uMaskR;\n" +        // radius x, y
-    "in vec2 vUv;\n" +
-    "out vec4 o;\n" +
-    "vec2 hash2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));" +
-    " return -1.0 + 2.0 * fract(sin(p) * 43758.5453123); }\n" +
-    "float gnoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);\n" +
-    "  return mix(mix(dot(hash2(i), f), dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),\n" +
-    "             mix(dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), dot(hash2(i + vec2(1.0)), f - vec2(1.0)), u.x), u.y); }\n" +
-    "vec3 ramp(float t){ t = clamp(t, 0.0, 1.0);\n" +
-    "  return t < 0.3333 ? mix(uC1, uC2, t * 3.0) : t < 0.6667 ? mix(uC2, uC3, t * 3.0 - 1.0) : mix(uC3, uC4, t * 3.0 - 2.0); }\n" +
-    // the thickness of one channel at a point in time
-    "float layerW(float fi, float u, float t){\n" +
-    "  float n = clamp(0.5 + 0.8 * gnoise(vec2(u * 1.6 + fi * 3.1, fi * 7.3 + t * 0.02)), 0.0, 1.0);\n" +
-    "  float n2 = clamp(0.5 + 0.8 * gnoise(vec2(u * 4.4 - fi * 1.7, fi * 2.1 - t * 0.035)), 0.0, 1.0);\n" +
-    "  return 0.22 + 1.5 * n * n + 0.35 * n2;\n" +
-    "}\n" +
+    "out vec4 vColor;\n" +
+    "const float TAU = 6.28318530718;\n" +
     "void main(){\n" +
-    "  vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uRes;\n" +
+    "  float s0 = aSeed.x, s1 = aSeed.y, s2 = aSeed.z, s3 = aSeed.w;\n" +
     "  float t = uTime;\n" +
-    "  float x = px.x / uRes.x;\n" +
-    "  float y = px.y / uRes.y;\n" +
-    "  float mob = uMobile;\n" +
-    "  float nowX = mob > 0.5 ? 1.05 : 0.84;\n" +
-    "  float aspect = uRes.x / uRes.y;\n" +
-    "  float u = (x - nowX) * aspect * 0.6 + t * 0.022;\n" +
-    "  float H = mob > 0.5 ? 0.085 : 0.105;\n" +
-    "  float yc = (mob > 0.5 ? 0.68 : 0.57) + 0.03 * sin(u * 2.1 + 0.7);\n" +
-    "  float w[5];\n" +
-    "  float total = 0.0;\n" +
-    "  for (int i = 0; i < 5; i++){ w[i] = layerW(float(i), u, t) * H; total += w[i]; }\n" +
-    "  float b = yc - total * 0.5;\n" +
-    "  float future = smoothstep(nowX - 0.001, nowX + 0.001, x);\n" +
-    "  float fw = max(fwidth(y), 1e-6);\n" +                 // y units per device px
-    "  float dashX = step(0.45, fract(px.x / 7.0));\n" +
-    "  float nearMouse = uMouseStr * (1.0 - step(5.0, abs(px.x - uMouse.x)));\n" +
-    "  float nearNow = 1.0 - step(5.0, abs(px.x - nowX * uRes.x));\n" +
-    "  vec3 c = vec3(0.0);\n" +
-    "  for (int i = 0; i <= 5; i++){\n" +
-    "    float fi = float(min(i, 4));\n" +
-    "    vec3 lc = ramp(fi / 4.0);\n" +
-    "    float d = abs(y - b) / fw;\n" +
-    "    float line = 1.0 - smoothstep(0.75 * uScale - 0.55, 0.75 * uScale + 0.55, d);\n" +
-    "    c += lc * line * mix(0.7, 0.34 * dashX, future);\n" +
-    "    c += lc * exp(-d / (9.0 * uScale)) * 0.07 * (1.0 - future);\n" +
-    // tooltip and "now" markers sit on the layer boundaries
-    "    float dy = (y - b) * uRes.y;\n" +
-    "    float dxm = px.x - uMouse.x;\n" +
-    "    float dxn = px.x - nowX * uRes.x;\n" +
-    "    float dm = sqrt(dxm * dxm + dy * dy);\n" +
-    "    float dn = sqrt(dxn * dxn + dy * dy);\n" +
-    "    c += mix(lc, vec3(1.0), 0.35) * nearMouse * (1.0 - smoothstep(2.4, 3.4, dm)) * 0.9;\n" +
-    "    c += lc * nearNow * (1.0 - smoothstep(2.0, 3.0, dn)) * (0.65 + 0.35 * sin(t * 3.0 + fi));\n" +
-    "    if (i < 5){\n" +
-    "      float inside = step(b, y) * step(y, b + w[i]);\n" +
-    "      float rel = clamp((y - b) / max(w[i], 1e-5), 0.0, 1.0);\n" +
-    "      c += lc * inside * (0.06 + 0.11 * pow(1.0 - rel, 1.5)) * (1.0 - 0.75 * future);\n" +
-    "      b += w[i];\n" +
-    "    }\n" +
-    "  }\n" +
-    // history fades in from the left, the forecast fades out to the right
-    "  c *= smoothstep(0.0, 0.2, x) * (1.0 - 0.7 * smoothstep(nowX, 1.0, x));\n" +
-    // dashed "now" line and the cursor's vertical guide
-    "  float dashY = step(0.5, fract(px.y / 6.0));\n" +
-    "  float nl = 1.0 - smoothstep(0.5, 1.5, abs(px.x - nowX * uRes.x) * uScale);\n" +
-    "  c += mix(uC1, vec3(1.0), 0.4) * nl * dashY * 0.28;\n" +
-    "  float ml = 1.0 - smoothstep(0.5, 1.5, abs(px.x - uMouse.x) * uScale);\n" +
-    "  c += vec3(1.0) * ml * uMouseStr * 0.16;\n" +
-    // faint chart gridlines
-    "  float gy = abs(fract(y * 8.0 + 0.5) - 0.5) / (8.0 * fw);\n" +
-    "  c += uRaw * (1.0 - smoothstep(0.4, 1.2, gy)) * 0.045 * dashX;\n" +
-    // keep the hero text readable, soft tone mapping and a little film grain
-    "  vec2 q = (vec2(vUv.x, 1.0 - vUv.y) - uMask.xy) / uMaskR;\n" +
-    "  c *= 1.0 - uMask.z * exp(-dot(q, q));\n" +
-    "  c = 1.0 - exp(-c * 1.5);\n" +
-    "  float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 97.0, vec2(12.9898, 78.233))) * 43758.5453);\n" +
-    "  o = vec4(uBg + c + (g - 0.5) * 0.016, 1.0);\n" +
+    "  float speed = mix(0.034, 0.056, s2);\n" +
+    "  float p = fract(s0 + t * speed);\n" +
+    "  float x = (p - 0.10 * sin(TAU * p)) * 1.12 - 0.06;\n" +
+    // raw: scattered, a little jittery
+    "  float yRaw = s3\n" +
+    "    + 0.030 * sin(TAU * (x * 1.6 + s1 * 3.0) + t * 0.35)\n" +
+    "    + 0.014 * sin(TAU * (x * 4.1 + s2 * 5.0) - t * 0.55)\n" +
+    "    + 0.004 * sin(t * 2.7 + s0 * 61.0);\n" +
+    // staging: tidy parallel lanes
+    "  float lane = floor(s1 * uLanes);\n" +
+    "  float yLane = 0.09 + (lane + 0.5) / uLanes * 0.82 + (s3 - 0.5) * 0.007;\n" +
+    // marts: lanes merge into a few smooth chart lines
+    "  float b = floor(lane / uLanes * uBundles);\n" +
+    "  float base = 0.22 + b / max(uBundles - 1.0, 1.0) * 0.56;\n" +
+    "  float yMart = base\n" +
+    "    + 0.055 * sin(TAU * (x * 1.05 + b * 0.37) + t * 0.22 + b * 1.7)\n" +
+    "    + 0.020 * sin(TAU * (x * 3.3 + b * 0.61) - t * 0.35)\n" +
+    "    + (s3 - 0.5) * 0.0045;\n" +
+    // scrolling moves the transformation to the left, like a pipeline running ahead
+    "  float sh = uScroll * 0.10;\n" +
+    "  float a1 = smoothstep(0.06 - sh, 0.31 - sh, x);\n" +
+    "  float a2 = smoothstep(0.64 - sh, 0.90 - sh, x);\n" +
+    "  float y = mix(mix(yRaw, yLane, a1), yMart, a2);\n" +
+    "  vec2 P = vec2(x, y) * uRes;\n" +
+    // the cursor is a lens that pushes the flow aside
+    "  vec2 d = P - uMouse;\n" +
+    "  float dist = length(d);\n" +
+    "  float R = 150.0;\n" +
+    "  float lens = uMouseStr * max(0.0, 1.0 - dist / R);\n" +
+    "  P += (dist > 0.001 ? d / dist : vec2(0.0)) * lens * lens * 70.0;\n" +
+    "  vec3 cOrg = a2 < 0.5 ? mix(uC1, uC2, a2 * 2.0) : mix(uC2, uC4, a2 * 2.0 - 1.0);\n" +
+    "  float hue = fract(s2 * 7.31 + s3 * 3.17);\n" +
+    "  vec3 cEvt = hue < 0.25 ? uC1 : hue < 0.5 ? uC2 : hue < 0.75 ? uC3 : uC4;\n" +
+    "  cEvt = mix(uRaw, cEvt, 0.55);\n" +
+    "  vec3 col = mix(cEvt, cOrg, a1);\n" +
+    "  float blink = 0.30 + 0.70 * pow(0.5 + 0.5 * sin(t * (0.9 + 2.6 * s2) + s0 * 53.0), 6.0);\n" +
+    "  float alpha = mix(0.95 * blink, 0.24, a1);\n" +
+    "  alpha = mix(alpha, 0.30, a2);\n" +
+    // a short white flash where an event passes validation
+    "  float xv = 0.17 + 0.11 * s2 - sh;\n" +
+    "  float flash = exp(-pow((x - xv) * 70.0, 2.0)) * step(0.82, s1);\n" +
+    "  col = mix(col, vec3(1.0), flash * 0.8);\n" +
+    "  alpha += flash * 0.55 + lens * 0.35;\n" +
+    "  col = mix(col, vec3(1.0), lens * 0.45);\n" +
+    "  alpha *= smoothstep(-0.06, 0.02, x) * (1.0 - smoothstep(0.98, 1.06, x));\n" +
+    // pass 0 draws the ordered flow into the trail buffer, pass 1 the raw
+    // events as crisp blinking dots without trails
+    "  float org = smoothstep(0.0, 0.55, a1);\n" +
+    "  alpha *= uPass < 0.5 ? org : (1.0 - org) * 1.15;\n" +
+    "  float size = mix(1.1, 2.3, s2 * s2 * s2) * (uPass < 0.5 ? 1.0 : 2.4);\n" +
+    "  gl_PointSize = size * uScale;\n" +
+    "  gl_Position = vec4(P.x / uRes.x * 2.0 - 1.0, 1.0 - P.y / uRes.y * 2.0, 0.0, 1.0);\n" +
+    "  vColor = vec4(col, alpha);\n" +
     "}\n";
 
+  var PARTICLE_FS =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "in vec4 vColor;\n" +
+    "out vec4 o;\n" +
+    "void main(){\n" +
+    "  vec2 d = gl_PointCoord - 0.5;\n" +
+    "  float a = exp(-dot(d, d) * 14.0);\n" +
+    "  o = vec4(vColor.rgb * vColor.a * a, 0.0);\n" +
+    "}\n";
+
+  // trails to the screen: a hint of chromatic split, soft tone mapping, the
+  // dimmed patch behind the hero text and a little film grain
+  var COMPOSITE_FS =
+    "#version 300 es\n" +
+    "precision highp float;\n" +
+    "uniform sampler2D uTex;\n" +
+    "uniform vec2 uTexel;\n" +
+    "uniform float uTime;\n" +
+    "uniform vec3 uMask;\n" +
+    "uniform vec2 uMaskR;\n" +
+    "uniform vec3 uBg;\n" +
+    "in vec2 vUv;\n" +
+    "out vec4 o;\n" +
+    "void main(){\n" +
+    "  float off = 1.1;\n" +
+    "  vec3 c;\n" +
+    "  c.r = texture(uTex, vUv + vec2(uTexel.x * off, 0.0)).r;\n" +
+    "  c.g = texture(uTex, vUv).g;\n" +
+    "  c.b = texture(uTex, vUv - vec2(uTexel.x * off, 0.0)).b;\n" +
+    "  c = 1.0 - exp(-c * 1.6);\n" +
+    "  vec2 q = (vec2(vUv.x, 1.0 - vUv.y) - uMask.xy) / uMaskR;\n" +
+    "  c *= 1.0 - uMask.z * exp(-dot(q, q));\n" +
+    "  float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 97.0, vec2(12.9898, 78.233))) * 43758.5453);\n" +
+    "  c += (g - 0.5) * 0.018;\n" +
+    "  o = vec4(uBg + c, 1.0);\n" +
+    "}\n";
+
+  // ------------------------------------------------------------------ setup
   var canvas = field.querySelector("canvas");
   if (!canvas) {
     canvas = document.createElement("canvas");
@@ -149,60 +187,73 @@
   var gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: "low-power" });
   if (!gl) return;
 
-  var prog, u = {};
+  function compile(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(vs, fs) {
+    var p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    var u = {};
+    var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (var i = 0; i < n; i++) {
+      var info = gl.getActiveUniform(p, i);
+      u[info.name] = gl.getUniformLocation(p, info.name);
+    }
+    return { p: p, u: u };
+  }
+
+  var progFade, progParticles, progComposite;
   try {
-    var compile = function (type, src) {
-      var s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      return s;
-    };
-    prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    ["uRes", "uScale", "uTime", "uMouse", "uMouseStr", "uMobile", "uBg", "uRaw", "uC1", "uC2", "uC3", "uC4", "uMask", "uMaskR"].forEach(function (n) {
-      u[n] = gl.getUniformLocation(prog, n);
-    });
+    progFade = program(FULLSCREEN_VS, FADE_FS);
+    progParticles = program(PARTICLE_VS, PARTICLE_FS);
+    progComposite = program(FULLSCREEN_VS, COMPOSITE_FS);
   } catch (err) {
     if (window.console) console.warn("hero-bg:", err);
     return;
   }
-  // legend under the home hero (desktop only, hidden by CSS on phones),
-  // only once the chart it describes is running
+
+  // captions under the home hero (desktop only, hidden by CSS on phones),
+  // only once the flow they describe is running
   var cap = document.querySelector(".flow-captions");
   if (cap) {
-    var CHANNELS = ["organic", "paid", "social", "direct", "referral"];
-    var grp = document.createElement("span");
-    grp.className = "flow-legend";
-    CHANNELS.forEach(function (name, i) {
-      var it = document.createElement("i");
-      it.textContent = name;
-      it.style.color = css(ramp(i / (CHANNELS.length - 1)), 1);
-      grp.appendChild(it);
-    });
-    var now = document.createElement("span");
-    now.className = "flow-now";
-    now.textContent = "now";
-    now.style.color = css(ramp(0.86), 1);
     cap.innerHTML = "";
-    cap.appendChild(grp);
-    cap.appendChild(now);
+    [["raw_events", 0.08, mix3(P.raw, [0.8, 0.8, 0.8], 0.3)], ["staging", 0.5, ramp(0.44)], ["marts", 0.92, ramp(0.96)]].forEach(function (c) {
+      var s = document.createElement("span");
+      s.textContent = c[0];
+      s.style.left = (c[1] * 100) + "%";
+      s.style.color = css(c[2], 0.85);
+      if (c[1] < 0.12) s.className = "is-start";
+      if (c[1] > 0.88) s.className = "is-end";
+      cap.appendChild(s);
+    });
   }
 
+  var COUNT = mobile ? 11000 : 28000;
+  var LANES = mobile ? 16 : 15;
+  var BUNDLES = mobile ? 3 : 4;
+  var seeds = new Float32Array(COUNT * 4);
+  for (var i = 0; i < seeds.length; i++) seeds[i] = Math.random();
   var vao = gl.createVertexArray();
-  gl.useProgram(prog);
-  gl.uniform3fv(u.uBg, P.bg);
-  gl.uniform3fv(u.uRaw, P.raw);
-  gl.uniform3fv(u.uC1, P.c1);
-  gl.uniform3fv(u.uC2, P.c2);
-  gl.uniform3fv(u.uC3, P.c3);
-  gl.uniform3fv(u.uC4, P.c4);
-  gl.uniform1f(u.uMobile, mobile ? 1 : 0);
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(progParticles.p, "aSeed");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  var emptyVao = gl.createVertexArray();
+  var floatTargets = !!gl.getExtension("EXT_color_buffer_float");
 
-  // The chart dims softly behind the hero text so it stays readable: centre
+  var env = { W: 0, H: 0, BW: 0, BH: 0, scale: 1, time: 4, scroll: 0, mx: -1e5, my: -1e5, mstr: 0 };
+
+  // The flow dims softly behind the hero text so it stays readable: centre
   // (share of the screen, in page coordinates, so it scrolls away with the
   // text), strength and radii. The home hero is tuned by hand; on subpages the
   // dimmed patch is measured around the heading.
@@ -230,7 +281,87 @@
     ];
   }
 
-  var env = { W: 0, H: 0, BW: 0, BH: 0, scale: 1, time: 4, mx: -1e5, my: -1e5, mstr: 0 };
+  // two trail buffers, drawn into in turn
+  var targets = [], cur = 0, lastScroll = 0;
+  function makeTarget(w, h) {
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (floatTargets) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    return { tex: tex, fb: fb };
+  }
+
+  function fullscreen() {
+    gl.bindVertexArray(emptyVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function particles(pass) {
+    var u = progParticles.u;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(progParticles.p);
+    gl.uniform1f(u.uTime, env.time);
+    gl.uniform2f(u.uRes, env.W, env.H);
+    gl.uniform2f(u.uMouse, env.mx, env.my);
+    gl.uniform1f(u.uMouseStr, env.mstr);
+    gl.uniform1f(u.uScale, env.scale);
+    gl.uniform1f(u.uScroll, pass ? lastScroll : env.scroll);
+    gl.uniform1f(u.uLanes, LANES);
+    gl.uniform1f(u.uBundles, BUNDLES);
+    gl.uniform1f(u.uPass, pass);
+    gl.uniform3fv(u.uRaw, P.raw);
+    gl.uniform3fv(u.uC1, P.c1);
+    gl.uniform3fv(u.uC2, P.c2);
+    gl.uniform3fv(u.uC3, P.c3);
+    gl.uniform3fv(u.uC4, P.c4);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.POINTS, 0, COUNT);
+    gl.disable(gl.BLEND);
+  }
+
+  function step(dt) {
+    var src = targets[cur], dst = targets[1 - cur];
+    gl.viewport(0, 0, env.BW, env.BH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+    gl.disable(gl.BLEND);
+    gl.useProgram(progFade.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform1i(progFade.u.uPrev, 0);
+    gl.uniform1f(progFade.u.uFade, Math.pow(0.905, dt * 60));
+    fullscreen();
+    particles(0);
+    cur = 1 - cur;
+    lastScroll = env.scroll;
+  }
+
+  function present() {
+    var u = progComposite.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, env.BW, env.BH);
+    gl.useProgram(progComposite.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, targets[cur].tex);
+    gl.uniform1i(u.uTex, 0);
+    gl.uniform2f(u.uTexel, 1 / env.BW, 1 / env.BH);
+    gl.uniform1f(u.uTime, env.time);
+    gl.uniform3fv(u.uBg, P.bg);
+    var sy = (window.scrollY || window.pageYOffset || 0) / env.H;
+    gl.uniform3f(u.uMask, mask[0], mask[1] - sy, mask[2]);
+    gl.uniform2f(u.uMaskR, mask[3], mask[4]);
+    fullscreen();
+    particles(1);
+  }
 
   // ------------------------------------------------------------------ input
   var ptr = { x: -1e5, y: -1e5, active: false, kind: "", last: -1e9 };
@@ -264,7 +395,7 @@
     var tx = ptr.x, ty = ptr.y, on = ptr.active ? 1 : 0;
     var idle = env.time - ptr.last;
     if (ptr.kind === "touch" && !ptr.active && idle < 1.4) on = 1; // linger after lifting the finger
-    // on phones nobody hovers: after a few idle seconds the tooltip wanders on its own
+    // on phones nobody hovers: after a few idle seconds the lens wanders on its own
     if (mobile && !ptr.active && idle > 4) {
       var a = env.time * 0.11;
       tx = env.W * (0.5 + 0.36 * Math.sin(a * 1.3 + 1.0));
@@ -281,50 +412,45 @@
   }
 
   // ------------------------------------------------------------------ frame
+  // run the flow ahead for a moment so the trails are already there
+  function warm(n) {
+    for (var w = 0; w < n; w++) { env.time += 1 / 60; step(1 / 60); }
+  }
+
   function resize(force) {
     var w = window.innerWidth;
     var h = Math.max(window.innerHeight, field.clientHeight || 0);
     if (!force && w === env.W && Math.abs(h - env.H) < 120) return; // ignore the address bar sliding away
     env.W = w;
     env.H = h;
-    // the chart is soft and slow: 1.5x is sharp enough on retina and saves pixels
+    // the trails are soft: 1.5x is sharp enough on retina and saves pixels
     env.scale = Math.min(window.devicePixelRatio || 1, 1.5);
     env.BW = Math.max(1, Math.round(w * env.scale));
     env.BH = Math.max(1, Math.round(h * env.scale));
     canvas.width = env.BW;
     canvas.height = env.BH;
-  }
-
-  function draw() {
-    gl.viewport(0, 0, env.BW, env.BH);
-    gl.useProgram(prog);
-    gl.uniform2f(u.uRes, env.W, env.H);
-    gl.uniform1f(u.uScale, env.scale);
-    gl.uniform1f(u.uTime, env.time);
-    gl.uniform2f(u.uMouse, env.mx, env.my);
-    gl.uniform1f(u.uMouseStr, env.mstr);
-    var sy = (window.scrollY || window.pageYOffset || 0) / env.H;
-    gl.uniform3f(u.uMask, mask[0], mask[1] - sy, mask[2]);
-    gl.uniform2f(u.uMaskR, mask[3], mask[4]);
-    gl.bindVertexArray(vao);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    targets.forEach(function (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
+    targets = [makeTarget(env.BW, env.BH), makeTarget(env.BW, env.BH)];
+    if (!force) warm(20);
   }
 
   function tick(dt) {
     env.time += dt;
+    env.scroll = Math.min(1, (window.scrollY || window.pageYOffset || 0) / Math.max(1, window.innerHeight));
     updatePointer(dt);
-    draw();
+    step(dt);
+    present();
   }
 
   // 60 fps in the hero (30 on phones); once the hero is scrolled away the
-  // chart only peeks out between the cards, so 20 fps is plenty
+  // flow only peeks out between the cards, so 30 fps is plenty
   var last = 0;
   var heroGap = mobile ? 30 : 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     var away = (window.scrollY || window.pageYOffset || 0) > window.innerHeight * 0.9;
-    var gap = away ? 47 : heroGap;
+    var gap = away ? 30 : heroGap;
     if (last && now - last < gap) return;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
@@ -333,14 +459,15 @@
 
   resize(true);
   measureMask();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureMask(); if (reduceMotion) draw(); });
+  warm(50);
+  tick(1 / 60);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measureMask(); if (reduceMotion) present(); });
   window.addEventListener("resize", function () {
     resize(false);
     measureMask();
-    if (reduceMotion) draw();
+    if (reduceMotion) present();
   });
-  if (reduceMotion) window.addEventListener("scroll", draw, { passive: true });
-  tick(1 / 60);
+  if (reduceMotion) window.addEventListener("scroll", present, { passive: true });
   requestAnimationFrame(function () { field.classList.add("is-ready"); });
   if (!reduceMotion) requestAnimationFrame(frame);
 })();

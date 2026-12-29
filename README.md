@@ -18,8 +18,8 @@ spz-na-prani/       project write-up: Custom license plates, EN and CS (2026)
 students-abroad/    post: Students abroad, CU Denver (2023)
 hello_world/        post: Hello World! (2022)
 styles.css          all styles, design tokens at the top
-hero-bg.js          animated background: a live streamgraph of traffic by channel (WebGL2)
-hero-canvas.js      name glitch, scroll reveal, reading progress, language switch, cookie consent
+hero-bg.js          animated background: raw events flowing into staging lanes and mart lines (WebGL2)
+hero-canvas.js      scroll reveal, reading progress, language switch, cookie consent
 assets/img/         images and favicons
 ```
 
@@ -54,8 +54,8 @@ stored in `localStorage` under `tl_cookie_consent` and can be changed from the
 
 ## Design
 
-Dark background with a live streamgraph (history, a dashed "now" line and a
-dotted forecast), warm paper cards and the Kadwa, Lora and JetBrains Mono
+Dark background with a particle data flow (raw events, staging lanes, mart
+lines), warm paper cards and the Kadwa, Lora and JetBrains Mono
 typefaces. Cyan and magenta belong to the brand only (logo, tagline, chart);
 everything else stays neutral.
 

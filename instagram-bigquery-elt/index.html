@@ -56,7 +56,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
   <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
 
-<link rel="stylesheet" href="/styles.css?v=20261300" />
+<link rel="stylesheet" href="/styles.css?v=20261302" />
 </head>
 
 <body>
@@ -77,7 +77,7 @@
               data-text="TL">TL</span></span></span>
         <span class="brand-text brand-sql">
           <span class="brand-line"><span class="kw">SELECT</span> * <span class="kw">FROM</span></span>
-          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'blog'</span>])<span
+          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'blog'</span>])<span class="brand-alias"> <span class="kw">AS</span> page</span><span
               class="brand-cursor"></span></span>
         </span>
       </a>
@@ -170,7 +170,7 @@
               </div>
               <div class="flow-step flow-step--ds">
                 <span class="flow-kicker">Reporting</span>
-                <strong>Streamlit /&nbsp;Metabase</strong>
+                <strong>Streamlit</strong>
                 <span class="flow-note">Reads strictly from gold_social</span>
               </div>
             </figure>
@@ -325,8 +325,8 @@ ORDER BY date DESC;</code></pre>
                 nearly 4× higher engagement rate</strong> (weighted ER ~12.9% across measured posts). One format brings
               new eyes; the other builds the community.</p>
 
-            <p>With the gold layer in place, both a lightweight BI tool (Metabase or Looker Studio) and a custom
-              web/Streamlit dashboard can read strictly from <code>gold_social</code>—keeping raw history untouched and
+            <p>With the gold layer in place, both a lightweight BI tool such as Looker Studio and a custom
+              web/Streamlit dashboard can read strictly from <code>gold_social</code>, keeping raw history untouched and
               every chart consistent on the exact same cohort of measured posts.</p>
 
             <footer class="article-foot">
@@ -382,7 +382,7 @@ ORDER BY date DESC;</code></pre>
               </div>
               <div class="flow-step flow-step--ds">
                 <span class="flow-kicker">Reporting</span>
-                <strong>Streamlit /&nbsp;Metabase</strong>
+                <strong>Streamlit</strong>
                 <span class="flow-note">Čte striktně z gold_social</span>
               </div>
             </figure>
@@ -526,8 +526,8 @@ ORDER BY date DESC;</code></pre>
                 engagement rate</strong> (celkový vážený ER ~12,9 % na měřených postech). Jeden formát přivádí nové oči,
               druhý buduje vztah s publikem.</p>
 
-            <p>Nad čistou 3. vrstvou <code>gold_social</code> pak mohou číst všechny nástroje stejně — ať už Metabase,
-              Looker Studio nebo vlastní Streamlit dashboard — bez duplicit a s konzistentními čísly.</p>
+            <p>Nad čistou 3. vrstvou <code>gold_social</code> pak mohou číst všechny nástroje stejně, ať už Looker
+              Studio, nebo vlastní Streamlit dashboard, bez duplicit a s konzistentními čísly.</p>
 
             <footer class="article-foot">
               <a class="button button--ghost button--small" href="/#writing">← Zpět na všechny články</a>
@@ -563,8 +563,8 @@ ORDER BY date DESC;</code></pre>
     </div>
   </footer>
 
-  <script src="/hero-bg.js?v=20261300" defer></script>
-  <script src="/hero-canvas.js?v=20261300" defer></script>
+  <script src="/hero-bg.js?v=20261302" defer></script>
+  <script src="/hero-canvas.js?v=20261302" defer></script>
 </body>
 
 </html>
