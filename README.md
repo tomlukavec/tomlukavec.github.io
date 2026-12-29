@@ -6,7 +6,7 @@ Personal website, portfolio and blog of Tomáš Lukavec, analytics engineer.
 
 ## How it is built
 
-Plain static HTML, one stylesheet and one script. No framework and no build step.
+Plain static HTML, one stylesheet and two scripts. No framework and no build step.
 GitHub Pages serves the site straight from the root of the `main` branch, and
 `.nojekyll` switches off the Jekyll build.
 
@@ -18,7 +18,8 @@ spz-na-prani/       project write-up: Custom license plates, EN and CS (2026)
 students-abroad/    post: Students abroad, CU Denver (2023)
 hello_world/        post: Hello World! (2022)
 styles.css          all styles, design tokens at the top
-hero-canvas.js      background particle field, scroll reveal, reading progress, cookie consent
+hero-bg.js          animated background: a live streamgraph of traffic by channel (WebGL2)
+hero-canvas.js      name glitch, scroll reveal, reading progress, language switch, cookie consent
 assets/img/         images and favicons
 ```
 
@@ -53,8 +54,10 @@ stored in `localStorage` under `tl_cookie_consent` and can be changed from the
 
 ## Design
 
-Dark background with an animated band of particles, white glass cards and the
-Kadwa, Lora and JetBrains Mono typefaces.
+Dark background with a live streamgraph (history, a dashed "now" line and a
+dotted forecast), warm paper cards and the Kadwa, Lora and JetBrains Mono
+typefaces. Cyan and magenta belong to the brand only (logo, tagline, chart);
+everything else stays neutral.
 
 ---
 

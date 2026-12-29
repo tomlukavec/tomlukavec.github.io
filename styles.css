@@ -205,24 +205,24 @@
 
 :root {
   /* Night surface */
-  --night: #0b0b0d;
+  --night: #0a0a0c;
   --night-raised: #1e1e1d;
   --moon: #f7f7f5;
   --haze: #cbcbc8;
   --faint: #9e9e9c;
-  --glow: #5297fc;
+  --glow: #56b8ff;
 
-  /* Role accents (used for the field, chips and gradients) */
-  --role-da: #51cefa;
-  --role-ae: #51daa7;
-  --role-de: #b58afb;
-  --role-ds: #fb78b0;
+  /* Role accents: one calm neutral, so colour only marks the brand */
+  --role-da: #9aa1ad;
+  --role-ae: #9aa1ad;
+  --role-de: #9aa1ad;
+  --role-ds: #9aa1ad;
 
   /* Paper surface (cards) */
-  --accent: #1353bd;
-  --accent-deep: #0f4297;
-  --paper: #ffffff;
-  --paper-soft: #f4f4f2;
+  --accent: #0b6f8f;
+  --accent-deep: #085a75;
+  --paper: #f6f4ef;
+  --paper-soft: #eeebe4;
   --ink: #181817;
   --ink-soft: #34322f;
   --muted: #625e5b;
@@ -253,13 +253,12 @@
 
   /* smeared 3D extrusion with a hint of chromatic aberration */
   --display-shadow:
-    -0.02em 0.012em 0 rgba(82, 151, 252, 0.8),
-    -0.04em 0.024em 0.008em rgba(82, 151, 252, 0.42),
-    -0.062em 0.036em 0.03em rgba(82, 151, 252, 0.2),
-    0.018em -0.008em 0.02em rgba(255, 63, 164, 0.38),
-    0 0 0.4em rgba(18, 18, 17, 0.72);
+    -0.02em 0.012em 0 rgba(62, 230, 255, 0.55),
+    -0.04em 0.024em 0.008em rgba(62, 230, 255, 0.25),
+    0.018em -0.008em 0.02em rgba(255, 63, 164, 0.32),
+    0 0 0.4em rgba(10, 10, 12, 0.72);
   --card-heading-shadow: -0.03em 0.02em 0.012em rgba(82, 151, 252, 0.32), 0.02em -0.01em 0.01em rgba(255, 63, 164, 0.16);
-  --role-gradient: linear-gradient(90deg, var(--role-da), var(--role-ae), var(--role-de), var(--role-ds));
+  --role-gradient: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
 }
 
 *,
@@ -376,7 +375,7 @@ p {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 42% at 72% 92%, rgba(82, 151, 252, 0.1), transparent 70%),
+    radial-gradient(ellipse 70% 42% at 72% 92%, rgba(62, 230, 255, 0.05), transparent 70%),
     var(--night);
 }
 
@@ -386,13 +385,8 @@ p {
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 46% 48% at 62% 44%, rgba(82, 151, 252, 0.14), transparent 70%),
-    radial-gradient(ellipse 40% 42% at 38% 66%, rgba(150, 118, 240, 0.10), transparent 70%),
-    radial-gradient(ellipse 38% 40% at 84% 72%, rgba(78, 82, 210, 0.11), transparent 70%),
-    radial-gradient(ellipse 36% 38% at 52% 24%, rgba(62, 230, 255, 0.08), transparent 70%),
-    radial-gradient(ellipse 44% 46% at 14% 40%, rgba(78, 82, 210, 0.08), transparent 70%),
-    radial-gradient(ellipse 38% 36% at 22% 84%, rgba(82, 151, 252, 0.07), transparent 70%),
-    radial-gradient(ellipse 34% 34% at 92% 24%, rgba(81, 218, 167, 0.06), transparent 70%);
+    radial-gradient(ellipse 46% 48% at 66% 40%, rgba(62, 230, 255, 0.07), transparent 70%),
+    radial-gradient(ellipse 40% 42% at 30% 70%, rgba(255, 63, 164, 0.05), transparent 70%);
 }
 
 .field::after {
@@ -417,73 +411,6 @@ p {
 
 .field.is-ready .field-canvas {
   opacity: 1;
-}
-
-.field-labels {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-}
-
-.field-label {
-  --role: var(--role-da);
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 9px;
-  border: 1.5px solid var(--role);
-  border-radius: 999px;
-  background: rgba(18, 18, 17, 0.86);
-  color: var(--moon);
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.field-label::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--role);
-  box-shadow: 0 0 10px var(--role);
-}
-
-.agent-note {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 10px 6px 9px;
-  border: 1px solid rgba(82, 151, 252, 0.7);
-  border-radius: 8px;
-  background: var(--accent);
-  box-shadow: 0 0 28px rgba(82, 151, 252, 0.28);
-  color: #fff;
-  font: 500 12px/1.2 var(--font-mono);
-  white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.agent-prompt {
-  opacity: 0.75;
-}
-
-.agent-note .agent-caret {
-  width: 7px;
-  height: 13px;
-  margin: 0;
-  background: #fff;
 }
 
 /* ==========================================================================
@@ -757,7 +684,7 @@ p {
 }
 
 .site-nav .button {
-  border-color: rgba(82, 151, 252, 0.75);
+  border-color: rgba(62, 230, 255, 0.55);
 }
 
 .button-arrow {
@@ -860,14 +787,8 @@ p {
   font-size: clamp(54px, min(12vw, 13vh), 128px);
   line-height: 0.92;
   letter-spacing: -0.025em;
-  /* the logo's split: a crisp cyan copy to the left, a magenta one to the right,
-     plus the soft cyan and magenta glow of the logo mark */
-  text-shadow:
-    -0.04em 0 0 #3ee6ff,
-    0.04em 0 0 #ff3fa4,
-    0 0 0.12em rgba(62, 230, 255, 0.3),
-    0 0 0.32em rgba(255, 63, 164, 0.16),
-    0 0 0.6em rgba(11, 11, 13, 0.6);
+  /* clean white like a VHS caption; the colour only shows when it glitches */
+  text-shadow: 0 0 0.6em rgba(10, 10, 12, 0.6);
 }
 
 .hero-name ::selection,
@@ -881,14 +802,32 @@ p {
   display: block;
 }
 
-.hero-name .glitch::before,
-.hero-name .glitch::after {
-  animation-duration: 9s;
+/* The name glitches like the caption of an old live video: hero-canvas.js
+   sets the two colour copies (behind the white letters) for a frame or two,
+   each line on its own, then everything snaps back to clean white. */
+.hero-name .glitch {
+  isolation: isolate;
+  opacity: var(--g-main, 1);
+  transform: translateX(var(--g-shift, 0));
 }
 
-.hero-name>span:nth-child(2) .glitch::before,
-.hero-name>span:nth-child(2) .glitch::after {
-  animation-delay: -4.2s;
+.hero-name .glitch::before,
+.hero-name .glitch::after {
+  z-index: -1;
+  opacity: var(--g-on, 0);
+  animation: none;
+}
+
+.hero-name .glitch::before {
+  color: var(--g-a, #3ee6ff);
+  transform: translate(var(--g-ax, 0), var(--g-ay, 0));
+  clip-path: var(--g-aclip, none);
+}
+
+.hero-name .glitch::after {
+  color: var(--g-b, #ff3fa4);
+  transform: translate(var(--g-bx, 0), var(--g-by, 0));
+  clip-path: var(--g-bclip, none);
 }
 
 .hero-tagline {
@@ -1200,11 +1139,9 @@ main {
 .card {
   position: relative;
   padding: var(--card-pad);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(130% 90% at 8% -12%, rgba(255, 255, 255, 0.6), transparent 58%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.93));
+  background: linear-gradient(180deg, #f8f6f1, #f2efe8);
   background-clip: padding-box;
   color: var(--ink);
   box-shadow:
@@ -1248,38 +1185,13 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px 5px 9px;
+  padding: 5px 10px;
   border: 1.5px solid var(--rule);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink-soft);
   font: 500 11.5px/1 var(--font-mono);
   white-space: nowrap;
-}
-
-.chip::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--chip);
-}
-
-.chip--ae {
-  --chip: var(--role-ae);
-}
-
-.chip--da {
-  --chip: var(--role-da);
-}
-
-.chip--de {
-  --chip: var(--role-de);
-}
-
-.chip--ds {
-  --chip: var(--role-ds);
 }
 
 /* Project card */
@@ -1655,152 +1567,192 @@ main {
   padding: clamp(26px, 3.4vw, 44px) clamp(22px, 5vw, 56px);
 }
 
-.stack-groups {
+/* About: experience and education as ruled ledger rows, tools as a spec sheet */
+.about-card .ledger {
+  margin: 0 0 1.6em;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.about-card .ledger-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 14px;
-  margin: 26px 0 32px;
-}
-
-.stack-box {
-  padding: 16px 18px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  background: var(--paper-soft);
-}
-
-.prose .stack-box h3 {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font: 700 11.5px/1 var(--font-caps);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-/* About: experience, education and focus boxes */
-.fact-groups {
-  margin: 4px 0 22px;
-}
-
-.fact-box {
-  position: relative;
-  overflow: hidden;
-  padding-top: 18px;
-  text-align: center;
-}
-
-.fact-box::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: calc(50% - 17px);
-  width: 34px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--fact, var(--accent));
-}
-
-.fact-box--ae {
-  --fact: var(--role-ae);
-}
-
-.fact-box--da {
-  --fact: var(--role-da);
-}
-
-.fact-box--de {
-  --fact: var(--role-de);
-}
-
-.fact-box--ds {
-  --fact: var(--role-ds);
-}
-
-.prose .fact-box h3 {
-  margin-bottom: 9px;
-  /* balances the trailing letter-spacing so the label sits in the middle */
-  text-indent: 0.22em;
-}
-
-.prose .fact-title {
+  grid-template-columns: 7.8rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: baseline;
   margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  /* small enough for "Charles University" to fit on one line of its box */
-  font-size: clamp(1.05rem, 1.55vw, 1.14rem);
-  line-height: 1.22;
-  text-align: center;
+  padding: 17px 0 16px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
   -webkit-hyphens: manual;
   hyphens: manual;
 }
 
-.prose .fact-aside {
+.about-card .ledger-row:first-child {
+  border-top-color: var(--ink);
+}
+
+.about-card .ledger-label {
   color: var(--muted);
-  font-size: 0.72em;
+  font: 500 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.prose .fact-role {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-style: italic;
-  line-height: 1.3;
-  text-align: center;
-}
-
-/* tools: compact borderless 2x2 chip grid */
-.stack-compact {
+/* name on the left, role pinned right; a long name wraps instead of the role */
+.about-card .ledger-body {
   display: grid;
-  gap: 22px 28px;
-  margin: 14px 0 28px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 1.2rem;
 }
 
-@media (min-width: 700px) {
-  .stack-compact {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.about-card .ledger-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 1.6vw, 1.2rem);
+  line-height: 1.25;
 }
 
-.prose .stack-compact-item h3 {
-  margin: 0 0 8px;
+.about-card .ledger-aside {
+  margin-left: 0.15em;
   color: var(--muted);
-  font: 700 11px/1.3 var(--font-caps);
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 0.7em;
+  font-style: italic;
+}
+
+.about-card .ledger-role {
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: end;
+  gap: 0.75em;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.about-card .ledger-now {
+  color: var(--accent);
+  font: 600 10px/1 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-.stack-compact-item .chip-groups {
+.about-card .spec {
+  margin: 0 0 1.6em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.about-card .spec-row {
   display: grid;
-  gap: 6px;
+  grid-template-columns: 7.8rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding: 13px 0 12px;
+  border-top: 1px solid var(--rule);
 }
 
-.stack-compact-item .chips {
-  gap: 6px;
-  margin: 0;
+.about-card .spec-row:first-child {
+  border-top-color: var(--ink);
 }
 
-.stack-compact-item .chip {
-  padding: 5px 10px;
-  font-size: 11px;
-}
-
-/* tools: clean 2x2 grid of balanced categories */
-@media (min-width: 700px) {
-  .stack-groups--tools {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.prose .stack-groups--tools .stack-box h3 {
-  letter-spacing: 0.15em;
+.about-card .spec dt {
+  color: var(--muted);
+  font: 500 10.5px/1.45 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* one tool per line, longest first */
-.chips--list {
-  flex-direction: column;
-  align-items: flex-start;
+.about-card .spec dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.about-card .pull {
+  margin: 2em 0 1.9em;
+}
+
+.about-card .pull blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-style: normal;
+}
+
+.about-card .pull p {
+  position: relative;
+  margin: 0;
+  max-width: 24em;
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2.5vw, 1.68rem);
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  text-align: left;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+
+/* hanging quotes: the text stays on the column edge, the mark sits in the margin */
+.about-card .pull p::before {
+  content: "\201C";
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 0.08em;
+  color: var(--accent);
+}
+
+.about-card .pull p::after {
+  content: "\201D";
+  color: var(--accent);
+}
+
+/* narrower card: the role drops under the name instead of squeezing it */
+@media (max-width: 800px) {
+  .about-card .ledger-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .about-card .ledger-role {
+    justify-self: start;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 560px) {
+
+  .about-card .ledger-row,
+  .about-card .spec-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .about-card .ledger-row {
+    padding: 14px 0 13px;
+  }
+
+  .about-card .spec dd {
+    font-size: 15px;
+  }
+}
+
+/* About kicker: a plain mono comment instead of the glowing dot */
+.hero--about .kicker::before {
+  content: "//";
+  color: var(--faint);
+  letter-spacing: 0;
 }
 
 /* About: the card sits right under "Prague · Analytics Engineer" */
@@ -1834,14 +1786,27 @@ main {
   margin: 0 0 1.15em;
 }
 
-/* block-justified body text, hyphenation keeps the gaps even */
+/* block-justified body text from tablet width up, hyphenation keeps the gaps
+   even; a phone column is too narrow for that (big holes between words), so
+   it stays ragged right there */
 .prose p,
 .prose li,
 .project-desc,
 .post-excerpt {
-  text-align: justify;
+  text-align: left;
   -webkit-hyphens: auto;
   hyphens: auto;
+  text-wrap: pretty;
+}
+
+@media (min-width: 600px) {
+
+  .prose p,
+  .prose li,
+  .project-desc,
+  .post-excerpt {
+    text-align: justify;
+  }
 }
 
 .prose h2 {
@@ -1873,7 +1838,7 @@ main {
 .prose a {
   color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: rgba(19, 83, 189, 0.35);
+  text-decoration-color: rgba(11, 111, 143, 0.35);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
@@ -2212,17 +2177,17 @@ main {
   position: relative;
   display: grid;
   gap: 10px;
-  padding: 26px 10px 10px;
+  padding: 10px 10px 10px;
   border: 1.5px dashed rgba(181, 138, 251, 0.55);
   border-radius: 18px;
 }
 
+/* in the flow of the group, so a label that wraps pushes the boxes down
+   instead of running into them */
 .flow-group-label {
-  position: absolute;
-  top: 8px;
-  left: 12px;
+  padding: 0 2px;
   color: var(--role-de);
-  font: 600 10px/1 var(--font-mono);
+  font: 600 10px/1.35 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2376,7 +2341,8 @@ main {
   outline-offset: 2px;
 }
 
-/* Plates make justified lines gappy, so this article stays ragged right */
+/* inline code cannot be hyphenated, so justified lines next to it get big
+   gaps: articles full of code stay ragged right */
 .article--ragged p,
 .article--ragged li {
   text-align: left;
@@ -2541,11 +2507,11 @@ main {
 }
 
 .contact-pill--li {
-  --pill: var(--role-da);
+  --pill: var(--neon-cyan);
 }
 
 .contact-pill--gh {
-  --pill: var(--role-ae);
+  --pill: var(--neon-cyan);
 }
 
 .contact-pill--ig {
@@ -2553,7 +2519,7 @@ main {
 }
 
 .contact-pill--mail {
-  --pill: var(--role-de);
+  --pill: var(--neon-cyan);
 }
 
 /* highlight when the page jumps here from the Contact button */
@@ -2662,7 +2628,7 @@ main {
 }
 
 .cookie-btn--accept {
-  border-color: rgba(82, 151, 252, 0.75);
+  border-color: rgba(62, 230, 255, 0.55);
   background: var(--accent);
   color: #fff;
 }
@@ -2890,11 +2856,105 @@ main {
 
 @media (max-width: 420px) {
   .brand-sql {
-    font-size: 11px;
+    font-size: 10.5px;
+  }
+
+  /* logo, query and three links share one row: keep them from touching */
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-size: 13.5px;
   }
 
   .brand-mark {
     width: 30px;
     height: 30px;
+  }
+}
+
+/* small phones: the TL mark gives way, so the query and the three links still
+   fit on one row without touching */
+@media (max-width: 370px) {
+  .brand-mark {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand-sql {
+    font-size: 10px;
+  }
+
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+  }
+}
+
+/* ==========================================================================
+   Home hero: legend of the streamgraph in the background (hero-bg.js)
+   ========================================================================== */
+
+.page-home .hero--home {
+  position: relative;
+}
+
+.flow-captions {
+  position: absolute;
+  inset: auto 0 clamp(14px, 2.6vh, 26px) 0;
+  z-index: 1;
+  height: 1em;
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.flow-legend {
+  position: absolute;
+  top: 0;
+  left: 6.5%;
+  display: flex;
+  gap: 22px;
+}
+
+.flow-legend i {
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.flow-legend i::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin: 0 7px 0.25em 0;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.9;
+}
+
+/* sits on the dashed "now" line at 84 % of the screen width */
+.flow-now {
+  position: absolute;
+  top: 0;
+  left: 84%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.flow-now::before {
+  content: "// ";
+  opacity: 0.6;
+}
+
+@media (max-width: 760px) {
+  .flow-captions {
+    display: none;
   }
 }

@@ -44,7 +44,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
   <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
 
-  <link rel="stylesheet" href="/styles.css?v=20261254" />
+  <link rel="stylesheet" href="/styles.css?v=20261300" />
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -63,12 +63,12 @@
         <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch" data-text="TL">TL</span></span></span>
         <span class="brand-text brand-sql">
           <span class="brand-line"><span class="kw">SELECT</span> * <span class="kw">FROM</span></span>
-          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'portfolio'</span>])<span class="brand-cursor"></span></span>
+          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'projects'</span>])<span class="brand-cursor"></span></span>
         </span>
       </a>
       <div class="nav-links">
         <a class="nav-link" href="/#writing">Blog</a>
-        <a class="nav-link is-active" href="/portfolio/">Portfolio</a>
+        <a class="nav-link is-active" href="/portfolio/">Projects</a>
         <a class="nav-link" href="/about/">About</a>
       </div>
       <a class="button button--small" href="#contact">Contact</a>
@@ -88,13 +88,13 @@
   <main id="main">
     <section class="section">
       <div class="container">
-        <article class="card card--solid prose article article--ragged rise" style="--i:3">
+        <article class="card card--solid prose article rise" style="--i:3">
           <div class="lang-switch" role="group" aria-label="Language" data-title-en="Custom License Plates: Czechia · Tomáš Lukavec" data-title-cs="Značky na přání: Česko · Tomáš Lukavec" data-desc-en="A Ferrari plate on a microcar, a Trabant on a Tesla and a devil that drives a BMW. What 54,392 Czech custom plates reveal." data-desc-cs="Ferrari na mikroautu, Trabant na Tesle a ďábel, který jezdí v BMW. Co se dá vyčíst z 54 392 českých značek na přání.">
             <button type="button" class="lang-option" data-set-lang="en" aria-pressed="true" title="English">EN</button>
             <button type="button" class="lang-option" data-set-lang="cs" aria-pressed="false" title="Čeština" lang="cs">CZ</button>
           </div>
           <figure class="article-cover">
-            <img src="/assets/img/spz-cover-prague.webp?v=20261258" alt="Dark grey Tesla Model 3 with a 3TRABANT license plate parked on a leafy residential street in Czechia" width="1200" height="675" />
+            <img src="/assets/img/spz-cover-prague.webp?v=20261300" srcset="/assets/img/spz-cover-prague-480.webp?v=20261300 480w, /assets/img/spz-cover-prague-800.webp?v=20261300 800w, /assets/img/spz-cover-prague.webp?v=20261300 1200w" sizes="(max-width: 800px) calc(100vw - 32px), 760px" alt="Dark grey Tesla Model 3 with a 3TRABANT license plate parked on a leafy residential street in Czechia" width="1200" height="675" />
           </figure>
           <div class="article-content" data-lang="en">
             <p class="article-lead">In Vrchlabí, a small town under the Krkonoše mountains, a Škoda Rapid carries a Czech Sunday lunch on its bumper: <span class="nobr"><span class="plate">SVICK0VA</span>,</span> beef in cream sauce. Since 2016, anyone in Czechia can buy their own text for a license plate. I pulled every single one from open data and built a pipeline and a dashboard to find out what Czechs write on their cars. Spoiler: lots of Ferraris that aren’t Ferraris.</p>
@@ -345,6 +345,7 @@
     </div>
   </footer>
 
-  <script src="/hero-canvas.js?v=20261256" defer></script>
+  <script src="/hero-bg.js?v=20261300" defer></script>
+  <script src="/hero-canvas.js?v=20261300" defer></script>
 </body>
 </html>

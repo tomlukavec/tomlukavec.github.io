@@ -41,7 +41,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
   <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
 
-<link rel="stylesheet" href="/styles.css?v=20261254" />
+<link rel="stylesheet" href="/styles.css?v=20261300" />
 </head>
 
 <body>
@@ -68,7 +68,7 @@
       </a>
       <div class="nav-links">
         <a class="nav-link" href="/#writing">Blog</a>
-        <a class="nav-link" href="/portfolio/">Portfolio</a>
+        <a class="nav-link" href="/portfolio/">Projects</a>
         <a class="nav-link is-active" href="/about/" aria-current="page">About</a>
       </div>
       <a class="button button--small" href="#contact">Contact</a>
@@ -80,7 +80,7 @@
       <figure class="portrait rise" style="--i:0">
         <img src="/assets/img/fotka.webp?v=20261254" alt="Tomáš Lukavec" width="168" height="168" />
       </figure>
-      <p class="kicker rise" style="--i:1"><span class="kicker-dot" aria-hidden="true"></span>About me</p>
+      <p class="kicker rise" style="--i:1">About me</p>
       <h1 class="display page-title rise" style="--i:2">Who am I?</h1>
       <p class="page-lead rise" style="--i:3">
         Analytics engineer focusing on web analytics, measurement integrity, and end-to-end data modelling.
@@ -96,110 +96,100 @@
     <section class="section">
       <div class="container">
         <article class="card card--solid prose about-card rise" style="--i:5">
-          <h2>Professional Experience</h2>
-          <div class="stack-groups fact-groups">
-            <div class="stack-box fact-box fact-box--ae">
-              <h3>E-commerce</h3>
-              <p class="fact-title">Pilulka</p>
-              <p class="fact-role">Data Analyst, BI</p>
-            </div>
-            <div class="stack-box fact-box fact-box--da">
-              <h3>Finance</h3>
-              <p class="fact-title">Česká spořitelna</p>
-              <p class="fact-role">Data Specialist, BI</p>
-            </div>
-            <div class="stack-box fact-box fact-box--ds">
-              <h3>Streaming</h3>
-              <p class="fact-title">TV Nova <span class="fact-aside">(Oneplay)</span></p>
-              <p class="fact-role">Analytics Engineer, BI</p>
-            </div>
-          </div>
           <p>
             I’m an analytics engineer with over 3 years of experience focusing on web analytics, data modelling, and
-            measurement integrity. Most of my day-to-day work revolves around turning raw tracking data in BigQuery and
-            dbt into clean, reliable models and keeping tracking accurate across web, mobile, and smart TV releases,
-            including cookie consent setups.
+            measurement integrity. Most of my day-to-day work revolves around turning raw tracking data in BigQuery
+            and dbt into clean, reliable models and keeping tracking accurate across web, mobile, and smart TV
+            releases, including cookie consent setups.
           </p>
           <p>
             Outside of my main role, I am currently experimenting with server-side GTM (sGTM) and social media
-            measurement via the Meta Graph API, building smaller end-to-end projects from API ingestion to dashboards,
-            and writing up what I learn along the way.
+            measurement via the Meta Graph API, building smaller end-to-end projects from API ingestion to
+            dashboards, and writing up what I learn along the way.
           </p>
 
+          <h2>Experience</h2>
+          <ol class="ledger" aria-label="Professional experience, most recent first">
+            <li class="ledger-row">
+              <span class="ledger-label">Streaming</span>
+              <span class="ledger-body">
+                <span class="ledger-name">TV Nova <span class="ledger-aside">Oneplay</span></span>
+                <span class="ledger-role">Analytics Engineer, BI<span class="ledger-now">Now</span></span>
+              </span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-label">Finance</span>
+              <span class="ledger-body">
+                <span class="ledger-name">Česká spořitelna</span>
+                <span class="ledger-role">Data Specialist, BI</span>
+              </span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-label">E-commerce</span>
+              <span class="ledger-body">
+                <span class="ledger-name">Pilulka</span>
+                <span class="ledger-role">Data Analyst, BI</span>
+              </span>
+            </li>
+          </ol>
+
           <h2>Tools &amp; Stack</h2>
-          <div class="stack-compact">
-            <div class="stack-compact-item">
-              <h3>Data &amp; Modelling</h3>
-              <div class="chips">
-                <span class="chip chip--da">BigQuery</span>
-                <span class="chip chip--ae">SQL</span>
-                <span class="chip chip--ae">Python</span>
-                <span class="chip chip--ae">dbt</span>
-                <span class="chip chip--de">Airflow</span>
-                <span class="chip chip--de">Mage.ai</span>
-                <span class="chip chip--ae">PowerDesigner</span>
-              </div>
+          <dl class="spec">
+            <div class="spec-row">
+              <dt>Data &amp; modelling</dt>
+              <dd>BigQuery, Snowflake, SQL, Python, dbt, Airflow, Mage.ai, PowerDesigner</dd>
             </div>
-            <div class="stack-compact-item">
-              <h3>Measurement &amp; BI</h3>
-              <div class="chips">
-                <span class="chip chip--da">GA4</span>
-                <span class="chip chip--da">GTM</span>
-                <span class="chip chip--ds">REST APIs</span>
-                <span class="chip chip--da">Data Studio</span>
-                <span class="chip chip--da">Tableau</span>
-                <span class="chip chip--da">Streamlit</span>
-              </div>
+            <div class="spec-row">
+              <dt>Measurement &amp; BI</dt>
+              <dd>GA4, GTM, REST&nbsp;APIs, Data&nbsp;Studio, Tableau, Streamlit</dd>
             </div>
-            <div class="stack-compact-item">
-              <h3>Automation &amp; AI</h3>
-              <div class="chip-groups">
-                <div class="chips">
-                  <span class="chip chip--de">GitHub Actions</span>
-                  <span class="chip chip--de">n8n</span>
-                </div>
-                <div class="chips">
-                  <span class="chip chip--ds">Claude Code</span>
-                  <span class="chip chip--ds">Antigravity</span>
-                  <span class="chip chip--ds">Ollama</span>
-                </div>
-              </div>
+            <div class="spec-row">
+              <dt>Automation &amp; AI</dt>
+              <dd>GitHub&nbsp;Actions, n8n, Claude&nbsp;Code, MCP, Antigravity, Ollama</dd>
             </div>
-            <div class="stack-compact-item">
-              <h3>Infra &amp; Delivery</h3>
-              <div class="chips">
-                <span class="chip chip--de">Docker</span>
-                <span class="chip chip--de">VPS</span>
-                <span class="chip chip--de">Git / GitHub</span>
-                <span class="chip">Azure DevOps</span>
-                <span class="chip">Jira</span>
-                <span class="chip">Confluence</span>
-              </div>
+            <div class="spec-row">
+              <dt>Infra &amp; delivery</dt>
+              <dd>Docker, VPS, Git&nbsp;/&nbsp;GitHub, Azure&nbsp;DevOps, Jira, Confluence</dd>
             </div>
-          </div>
+          </dl>
 
           <h2>Education</h2>
-          <div class="stack-groups fact-groups">
-            <div class="stack-box fact-box fact-box--de">
-              <h3>Alma mater</h3>
-              <p class="fact-title">Charles University in Prague</p>
-            </div>
-            <div class="stack-box fact-box fact-box--ae">
-              <h3>Study abroad</h3>
-              <p class="fact-title">University of Oregon</p>
-            </div>
-            <div class="stack-box fact-box fact-box--da">
-              <h3>Research year</h3>
-              <p class="fact-title">University of Colorado Denver</p>
-            </div>
-          </div>
+          <ol class="ledger" aria-label="Education">
+            <li class="ledger-row">
+              <span class="ledger-label">Alma mater</span>
+              <span class="ledger-body">
+                <span class="ledger-name">Charles University in Prague</span>
+                <span class="ledger-role">Sociology</span>
+              </span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-label">Study abroad</span>
+              <span class="ledger-body">
+                <span class="ledger-name">University of Oregon</span>
+                <span class="ledger-role">Exchange scholar, one semester</span>
+              </span>
+            </li>
+            <li class="ledger-row">
+              <span class="ledger-label">Research year</span>
+              <span class="ledger-body">
+                <span class="ledger-name">University of Colorado Denver</span>
+                <span class="ledger-role">Visiting researcher, one year</span>
+              </span>
+            </li>
+          </ol>
           <p>
             I studied Sociology at Charles University in Prague. That’s where the analytical groundwork comes from:
-            statistics, research methods and the methodology of science, hypothesis testing, and mixed-method research
-            design combining quantitative and qualitative data, mostly in IBM SPSS. It’s also where I picked up the
-            habit of asking how data came into existence before trusting what it says. During my studies I spent a
-            semester at the University of Oregon (exchange scholar) and a year at the University of Colorado Denver
-            (visiting researcher).
+            statistics, research methods and the methodology of science, hypothesis testing, and mixed-method
+            research design combining quantitative and qualitative data, mostly in IBM SPSS.
+          </p>
+          <figure class="pull">
+            <blockquote>
+              <p>I picked up the habit of asking how data came into existence before trusting what it says.</p>
+            </blockquote>
+          </figure>
+          <p>
+            During my studies I spent a semester at the University of Oregon (exchange scholar) and a year at the
+            University of Colorado Denver (visiting researcher).
           </p>
 
           <h2>This website</h2>
@@ -243,7 +233,8 @@
     </div>
   </footer>
 
-  <script src="/hero-canvas.js?v=20261256" defer></script>
+  <script src="/hero-bg.js?v=20261300" defer></script>
+  <script src="/hero-canvas.js?v=20261300" defer></script>
 </body>
 
 </html>
