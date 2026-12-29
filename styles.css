@@ -571,26 +571,6 @@ p {
   vertical-align: -1px;
 }
 
-/* the alias names the result column (page instead of f0_); it only fits on
-   wide screens, where the query runs on one line */
-.brand-alias {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .brand-sql {
-    display: block;
-  }
-
-  .brand-sql .brand-line {
-    display: inline;
-  }
-
-  .brand-alias {
-    display: inline;
-  }
-}
-
 .brand-cursor {
   width: 6px;
   height: 10px;
@@ -1475,8 +1455,8 @@ main {
 }
 
 /* Home on wider screens: the name, role and intro hold the middle of the
-   first screen, the tech stack and the social icons sit as a quiet strip at
-   its foot, above the flow captions */
+   first screen, the tech stack and the social icons below it sit at its
+   foot, above the flow captions */
 @media (min-width: 761px) {
   .page-home .hero--home {
     align-items: stretch;
@@ -1506,11 +1486,11 @@ main {
     padding-top: clamp(36px, 6vh, 64px);
   }
 
-  /* the strip lies over the flow lanes: a soft scrim of its own */
+  /* the block lies over the flow lanes: a soft scrim of its own */
   .page-home .hero-meta::before {
     content: "";
     position: absolute;
-    inset: calc(clamp(36px, 6vh, 64px) - 28px) -60px -28px;
+    inset: calc(clamp(36px, 6vh, 64px) - 28px) -110px -28px;
     z-index: -1;
     background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(18, 18, 17, 0.7) 0%, rgba(18, 18, 17, 0.3) 60%, transparent 100%);
     pointer-events: none;
@@ -1518,36 +1498,6 @@ main {
 
   .page-home .hero-meta .hero-facts {
     margin-top: 0;
-  }
-
-  .page-home .hero-meta .hero-contacts {
-    margin-top: clamp(14px, 2.4vh, 24px);
-  }
-}
-
-/* wide screens: the strip becomes one row, stack on the left of a hairline
-   divider and the icons on the right */
-@media (min-width: 1000px) {
-  .page-home .hero-meta {
-    flex-direction: row;
-    gap: clamp(28px, 3vw, 44px);
-  }
-
-  .page-home .hero-meta .hero-facts {
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .page-home .hero-meta .hairline {
-    width: 36px;
-    margin: 0;
-  }
-
-  .page-home .hero-meta .hero-contacts {
-    margin-top: 0;
-    padding-left: clamp(28px, 3vw, 44px);
-    border-left: 1px solid rgba(247, 247, 245, 0.16);
   }
 }
 
