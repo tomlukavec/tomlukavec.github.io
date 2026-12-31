@@ -32,22 +32,22 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b0b0d" />
-  <title>Instagram to BigQuery ELT Pipeline (and Blending with GA4) · Tomáš Lukavec</title>
+  <title>Instagram to BigQuery: Zero-Cost ELT Pipeline · Tomáš Lukavec</title>
   <meta name="description"
-    content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions, avoid the real-world Meta API traps, and blend social reach with GA4." />
+    content="A daily pipeline that copies Instagram statistics into BigQuery with GitHub Actions, at zero cost: how it runs, how it is set up and why it costs nothing." />
 
   <meta content="Tomáš Lukavec · Analytics Engineer" property="og:site_name" />
-  <meta content="Instagram to BigQuery ELT Pipeline (and Blending with GA4)" property="og:title" />
+  <meta content="Instagram to BigQuery: Zero-Cost ELT Pipeline" property="og:title" />
   <meta content="article" property="og:type" />
   <meta
-    content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4."
+    content="A daily pipeline that copies Instagram statistics into BigQuery with GitHub Actions, at zero cost."
     property="og:description" />
   <meta content="https://tomlukavec.github.io/instagram-bigquery-elt/" property="og:url" />
   <meta content="https://tomlukavec.github.io/assets/img/ig-bigquery-cover-v3.jpg" property="og:image" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Instagram to BigQuery ELT Pipeline (and Blending with GA4)" />
+  <meta name="twitter:title" content="Instagram to BigQuery: Zero-Cost ELT Pipeline" />
   <meta name="twitter:description"
-    content="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4." />
+    content="A daily pipeline that copies Instagram statistics into BigQuery with GitHub Actions, at zero cost." />
   <meta name="twitter:image:src" content="https://tomlukavec.github.io/assets/img/ig-bigquery-cover-v3.jpg" />
 
   <link rel="shortcut icon" href="/assets/img/favicon/favicon.ico?v=5" type="image/x-icon" />
@@ -95,12 +95,12 @@
       <a class="back-link rise" style="--i:0" href="/#writing"><span data-lang="en">← All posts</span><span
           data-lang="cs" lang="cs" hidden>← Všechny články</span></a>
       <h1 class="display page-title article-title rise" style="--i:1"><span data-lang="en">Instagram to BigQuery:
-          Zero-Cost ELT &amp; Blending with GA4</span><span data-lang="cs" lang="cs" hidden>Instagram do BigQuery: ELT
-          pipeline zdarma a propojení s GA4</span></h1>
+          Zero-Cost ELT Pipeline</span><span data-lang="cs" lang="cs" hidden>Instagram do BigQuery: ELT
+          pipeline zdarma</span></h1>
       <span class="hairline rise" style="--i:2" aria-hidden="true"></span>
       <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-12-21">21 December
-            2026</time><span class="sep">·</span>6 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno
-          <time datetime="2026-12-21">21. prosince 2026</time><span class="sep">·</span>6 min čtení</span></p>
+            2026</time><span class="sep">·</span>4 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno
+          <time datetime="2026-12-21">21. prosince 2026</time><span class="sep">·</span>4 min čtení</span></p>
     </div>
   </header>
 
@@ -109,10 +109,10 @@
       <div class="container">
         <article class="card card--solid prose article article--ragged rise" style="--i:3">
           <div class="lang-switch" role="group" aria-label="Language"
-            data-title-en="Instagram to BigQuery ELT Pipeline (and Blending with GA4) · Tomáš Lukavec"
-            data-title-cs="Instagram do BigQuery: ELT pipeline zdarma a propojení s GA4 · Tomáš Lukavec"
-            data-desc-en="How to build a zero-cost Instagram to BigQuery medallion ELT pipeline with GitHub Actions and blend it with GA4."
-            data-desc-cs="Jak postavit vlastní Instagram → BigQuery medallion ELT pipeline zdarma přes GitHub Actions a jak data smysluplně propojit s GA4.">
+            data-title-en="Instagram to BigQuery: Zero-Cost ELT Pipeline · Tomáš Lukavec"
+            data-title-cs="Instagram do BigQuery: ELT pipeline zdarma · Tomáš Lukavec"
+            data-desc-en="A daily pipeline that copies Instagram statistics into BigQuery with GitHub Actions, at zero cost: how it runs, how it is set up and why it costs nothing."
+            data-desc-cs="Pipeline, která přes GitHub Actions každý den zdarma kopíruje statistiky Instagramu do BigQuery: jak běží, jak je nastavená a proč nic nestojí.">
             <button type="button" class="lang-option" data-set-lang="en" aria-pressed="true" title="English">EN</button>
             <button type="button" class="lang-option" data-set-lang="cs" aria-pressed="false" title="Čeština"
               lang="cs">CZ</button>
@@ -124,209 +124,115 @@
 
           <!-- ==================== ENGLISH ==================== -->
           <div class="article-content" data-lang="en">
-            <p class="article-lead">Most Instagram analytics tutorials stop at thirty lines of Python hitting a REST
-              endpoint. In real life, tokens expire after two hours, the wrong ID returns a misleading
-              <code>(#100) nonexisting field</code> error, deprecated metrics silently break your video insights, and
-              flattening payloads during ingest throws away history you cannot backfill later. Here is how I built a
-              clean, zero-cost medallion ELT pipeline from Instagram to BigQuery—and how to blend it honestly with GA4.
-            </p>
+            <p class="article-lead">This pipeline copies my Instagram statistics into BigQuery every day: every post,
+              Story, follower count and audience breakdown. I built it because the API returns Stories only during the
+              24 hours they are live and post metrics only as running totals, so without a daily copy there is no
+              history to analyse. It runs on GitHub Actions, costs nothing and needs no server.</p>
 
             <ul class="stat-row">
-              <li><strong>$0</strong><span>monthly cloud cost</span></li>
-              <li><strong>3 layers</strong><span>raw → silver → gold</span></li>
-              <li><strong>1× / day</strong><span>append-only snapshots</span></li>
+              <li><strong>$0</strong><span>monthly cost</span></li>
+              <li><strong>~1 min</strong><span>per daily run</span></li>
+              <li><strong>3 layers</strong><span>raw, silver, gold</span></li>
             </ul>
 
-            <h2 id="en-arch">1. The Architecture</h2>
+            <h2 id="en-run">How it runs</h2>
 
-            <p>The entire pipeline runs serverless on GitHub Actions, loads native JSON payloads into BigQuery every
-              morning, and refreshes SQL views automatically. No always-on server required for the ingest itself.</p>
+            <p>Once a day a scheduled GitHub Actions job runs two Python scripts. The first one loads the API
+              responses into BigQuery, the second one rebuilds the SQL views on top of them.</p>
 
             <figure class="flow"
-              aria-label="Pipeline: Meta Graph API, GitHub Actions Python ingest, BigQuery raw/silver/gold layers, BI dashboards">
+              aria-label="Pipeline: Meta Graph API, GitHub Actions with two Python scripts, BigQuery in three layers, Streamlit">
               <div class="flow-step flow-step--src">
                 <span class="flow-kicker">Source</span>
                 <strong>Meta Graph API</strong>
-                <span class="flow-note">Media, Stories, Account &amp; Demographics</span>
+                <span class="flow-note">Posts, Stories, account, audience</span>
               </div>
               <div class="flow-group">
-                <span class="flow-group-label">GitHub Actions · Daily cron</span>
+                <span class="flow-group-label">GitHub Actions · daily cron</span>
                 <div class="flow-step flow-step--de">
-                  <span class="flow-kicker">Extract &amp; Load</span>
+                  <span class="flow-kicker">Extract &amp; load</span>
                   <strong>ingest_ig.py</strong>
-                  <span class="flow-note">Append-only native JSON</span>
+                  <span class="flow-note">Full JSON, appended daily</span>
                 </div>
                 <div class="flow-step flow-step--ae">
                   <span class="flow-kicker">Transform</span>
                   <strong>deploy_views.py</strong>
-                  <span class="flow-note">SQL UNNEST &amp; KPI views</span>
+                  <span class="flow-note">SQL views from git</span>
                 </div>
               </div>
               <div class="flow-step flow-step--da">
                 <span class="flow-kicker">Warehouse</span>
                 <strong>BigQuery</strong>
-                <span class="flow-note">raw_social · silver_social · gold_social</span>
+                <span class="flow-layers"><i>raw</i><i>silver</i><i>gold</i></span>
               </div>
               <div class="flow-step flow-step--ds">
-                <span class="flow-kicker">Reporting</span>
+                <span class="flow-kicker">Dashboard</span>
                 <strong>Streamlit</strong>
-                <span class="flow-note">Reads strictly from gold_social</span>
+                <span class="flow-note">Reads only the gold layer</span>
               </div>
             </figure>
 
-            <p>All credentials live exclusively in <strong>GitHub Actions Secrets</strong>
-              (<code>IG_ACCESS_TOKEN</code>, <code>IG_USER_ID</code>, <code>BQ_TABLE_ID</code>,
-              <code>BQ_STORIES_TABLE_ID</code>, and <code>GCP_SA_KEY</code>). Nothing sensitive is ever committed to the
-              repository, and API error logging strips tokens before printing diagnostics.
-            </p>
-
-            <h2 id="en-traps">2. Four Meta API Traps I Hit (So You Don’t)</h2>
-
-            <ol>
-              <li><strong>Short-lived tokens expire in hours:</strong> A token grabbed from the Graph API Explorer lasts
-                roughly 1–2 hours. For automated daily pipelines, create a <strong>System User</strong> in Meta Business
-                Settings, assign both the linked Facebook Page and the Instagram account, and generate a token with
-                <code>Expiration: Never</code> and the four scopes <code>instagram_basic</code>,
-                <code>instagram_manage_insights</code>, <code>pages_show_list</code>, and
-                <code>pages_read_engagement</code>.
-              </li>
-              <li><strong>Not every 17-digit ID is your IG User ID:</strong> Both Facebook user IDs and Business Manager
-                asset IDs fail on <code>/{id}/media</code> with a vague
-                <code>(#100) Tried accessing nonexisting field (media)</code>. The real Instagram Business Account ID
-                comes from <code>GET /me/accounts?fields=id,name,instagram_business_account{id,username}</code> (or
-                <code>/me/assigned_instagram_accounts</code>).
-              </li>
-              <li><strong><code>plays</code> is deprecated in favor of <code>views</code>:</strong> Requesting
-                <code>plays</code> for Reels triggers a 400 error listing the current supported metrics—switch to
-                <code>views</code> (plus <code>ig_reels_avg_watch_time</code> and
-                <code>ig_reels_video_view_total_time</code>).
-              </li>
-              <li><strong>Timestamps without a colon break BigQuery:</strong> Meta returns offsets like
-                <code>2026-09-14T16:37:25+0000</code>. Normalizing them to UTC <code>YYYY-MM-DD HH:MM:SS</code> prevents
-                BigQuery load jobs from rejecting valid rows.
-              </li>
+            <ol class="flow-list flow-blocks">
+              <li><strong>Meta Graph API (source)</strong>
+                <span><b>What it gives:</b> posts with their insights, the Stories that are live right now, follower
+                  counts with a 30 day daily series, and the audience by country, city, age and gender.</span>
+                <span><b>Why:</b> it is the only official way to get Instagram insights out automatically.</span></li>
+              <li><strong>GitHub Actions (scheduler)</strong>
+                <span><b>What it does:</b> starts the job once a day on a fresh Ubuntu runner with Python 3.11. It is
+                  scheduled for 05:00 UTC, but GitHub starts scheduled jobs when it has free capacity, so they usually
+                  run around midday. For a daily snapshot that does not matter. I can also start it by hand, for
+                  example to redeploy only the views.</span>
+                <span><b>Why:</b> no server to keep alive, the secrets are stored safely, and every run leaves a log I
+                  can open when something fails.</span></li>
+              <li><strong>ingest_ig.py (extract and load)</strong>
+                <span><b>What it does:</b> calls the API and appends the complete JSON responses, stored as text, to
+                  three raw tables (posts, Stories, account) with a BigQuery load job. Every row carries the snapshot
+                  date.</span>
+                <span><b>Why:</b> load jobs are free, unlike streaming inserts. History cannot be downloaded later, so
+                  the whole response is kept, not just the numbers the dashboard needs today. Using another field
+                  later is a change in SQL, not a new download.</span></li>
+              <li><strong>deploy_views.py (transform)</strong>
+                <span><b>What it does:</b> fills the project and dataset names into the SQL files from the repository,
+                  recreates every view and then queries the gold layer as a quick check.</span>
+                <span><b>Why:</b> the transformations live in git next to the code, and a broken view fails the
+                  run, so I find out the same day.</span></li>
+              <li><strong>BigQuery (warehouse, three layers)</strong>
+                <span><b>raw:</b> the API responses exactly as they came, one row per object per day. Only
+                  appended, never rewritten.</span>
+                <span><b>silver:</b> views that unpack the JSON into columns with <code>UNNEST</code> and pick the
+                  latest snapshot of every post.</span>
+                <span><b>gold:</b> report views: post performance, daily growth, account history and audience.
+                  Meta reports lifetime totals, so the daily growth of a post is the difference between two
+                  snapshots.</span></li>
+              <li><strong>Streamlit (dashboard)</strong>
+                <span><b>What it does:</b> reads only the gold views and shows posts, growth and audience.</span>
+                <span><b>Why:</b> every number comes from one place, so any tool reading gold shows the same figures,
+                  and the raw history stays untouched.</span></li>
             </ol>
 
-            <blockquote>
-              <p>Bonus catch: posts published <em>before</em> switching an account from personal to Business/Creator
-                return error subcode <code>2108006</code> on <code>/insights</code>. Catch it gracefully and keep their
-                public metadata (<code>like_count</code>, <code>comments_count</code>, caption, timestamp) instead of
-                failing the run.</p>
-            </blockquote>
-
-            <h2 id="en-raw">3. Why Raw JSON + <code>UNNEST</code> Beats Flattening Early</h2>
-
-            <p>Instead of picking four fields in Python and discarding everything else, each daily run appends the
-              <strong>entire native API response</strong> into three raw tables inside <code>raw_social</code>:
-            </p>
+            <h2 id="en-setup">How it is set up</h2>
 
             <ul>
-              <li><code>raw_ig_media_snapshots</code> — full <code>/media</code> payload (including nested carousel
-                <code>children.data</code>) plus raw <code>/{media_id}/insights</code>
-              </li>
-              <li><code>raw_ig_stories_snapshots</code> — active Stories and their insights (crucial because Stories
-                disappear after 24 hours)</li>
-              <li><code>raw_ig_account_snapshots</code> — profile counts (<code>followers_count</code>,
-                <code>follows_count</code>), 30-day daily time series, and follower demographics (<code>country</code>,
-                <code>city</code>, <code>age,gender</code>)
-              </li>
+              <li><strong>A token that does not expire.</strong> A token from the Graph API Explorer lasts an hour or
+                two. For a daily job, create a System User in Meta Business Settings, assign it the Facebook Page and
+                the Instagram account, and generate a token that never expires, with the scopes
+                <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code> and
+                <code>pages_read_engagement</code>.</li>
+              <li><strong>The right account ID.</strong> Use the Instagram Business Account ID from
+                <code>/me/accounts?fields=instagram_business_account</code>. Other IDs that look the same fail with a
+                misleading <code>(#100) nonexisting field</code> error.</li>
+              <li><strong>A Google Cloud service account</strong> that can load data and create views in
+                BigQuery.</li>
+              <li><strong>GitHub Secrets</strong> for the token, the account ID, the service account key and the
+                target tables. Nothing sensitive is in the repository, and the error logs never print the token.</li>
             </ul>
 
-            <p>In <code>silver_social</code>, BigQuery unpacks nested arrays natively with
-              <code>UNNEST(JSON_QUERY_ARRAY(...))</code>. If Meta introduces a new insight metric tomorrow, it shows up
-              automatically with zero Python changes:
-            </p>
+            <h2 id="en-cost">Why it costs nothing</h2>
 
-            <pre><code>-- silver_social.vw_ig_media_insights_long
-CREATE OR REPLACE VIEW `your-gcp-project.silver_social.vw_ig_media_insights_long` AS
-SELECT
-  t.snapshot_date,
-  t.extracted_at,
-  t.media_id,
-  t.media_type,
-  JSON_VALUE(t.raw_media_json, '$.media_product_type') AS media_product_type,
-  JSON_VALUE(m, '$.name') AS metric_name,
-  JSON_VALUE(m, '$.period') AS metric_period,
-  SAFE_CAST(JSON_VALUE(m, '$.values[0].value') AS INT64) AS metric_value
-FROM `your-gcp-project.raw_social.raw_ig_media_snapshots` AS t,
-UNNEST(JSON_QUERY_ARRAY(t.raw_insights_json, '$.data')) AS m;</code></pre>
-
-            <h2 id="en-snapshots">4. Snapshots vs. Double-Counting</h2>
-
-            <p>Meta returns post metrics with <code>period: "lifetime"</code>—cumulative numbers from publication day to
-              today. Appending a snapshot every morning gives you <strong>two distinct reporting modes</strong> from the
-              same raw table:</p>
-
-            <ul>
-              <li><strong>Current post totals</strong> (<em>“how many views does this post have right now?”</em>):
-                deduplicate to the latest run with
-                <code>QUALIFY ROW_NUMBER() OVER (PARTITION BY media_id ORDER BY extracted_at DESC) = 1</code>. Doing a
-                naive <code>SUM(views)</code> across raw rows multiplies every post by the number of days the pipeline
-                has been running.
-              </li>
-              <li><strong>Daily growth &amp; decay curves</strong> (<em>“how many views did older posts gain
-                  yesterday?”</em>): compare consecutive snapshots with
-                <code>views - LAG(views) OVER (PARTITION BY media_id ORDER BY snapshot_date)</code>.
-              </li>
-            </ul>
-
-            <h2 id="en-ga4">5. Blending Instagram Data with GA4</h2>
-
-            <p>Once both Instagram and the GA4 BigQuery export sit in the same warehouse, the honest analytics question
-              is: <em>what can actually be joined?</em></p>
-
-            <p>You <strong>cannot</strong> join an individual Instagram viewer to a GA4 <code>user_pseudo_id</code>.
-              What you <strong>can</strong> build cleanly is a daily cross-channel funnel using the publication/event
-              date and consistent UTM tagging (<code>utm_source=instagram&amp;utm_medium=social</code>) on bio and Story
-              links:</p>
-
-            <pre><code>-- Cross-channel daily blend: Instagram account reach + GA4 Instagram sessions
-WITH ig_daily AS (
-  SELECT
-    metric_date AS date,
-    reach AS ig_reach,
-    follower_count_delta AS ig_follower_delta
-  FROM `your-gcp-project.gold_social.rpt_ig_account_daily_30d`
-),
-ga4_daily AS (
-  SELECT
-    PARSE_DATE('%Y%m%d', event_date) AS date,
-    COUNT(DISTINCT CONCAT(
-      user_pseudo_id, '-',
-      CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING)
-    )) AS ga4_ig_sessions
-  FROM `your-gcp-project.analytics_PROPERTY_ID.events_*`
-  WHERE event_name = 'session_start'
-    AND (
-      LOWER(traffic_source.source) LIKE '%instagram%'
-      OR LOWER((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_referrer')) LIKE '%instagram.com%'
-    )
-  GROUP BY 1
-)
-SELECT
-  COALESCE(ig.date, ga.date) AS date,
-  ig.ig_reach,
-  ig.ig_follower_delta,
-  COALESCE(ga.ga4_ig_sessions, 0) AS ga4_ig_sessions
-FROM ig_daily AS ig
-FULL OUTER JOIN ga4_daily AS ga
-  ON ig.date = ga.date
-ORDER BY date DESC;</code></pre>
-
-            <p>Even on a small personal site, seeing IG reach spikes next to GA4 referral sessions immediately separates
-              <em>vanity reach</em> from content that actually sends people to your website.
-            </p>
-
-            <h2 id="en-lessons">6. What the Data Actually Showed</h2>
-
-            <p>The very first run surfaced a textbook content trade-off on my own account: <strong>Reels delivered more
-                than double the average reach</strong> of static feed posts, yet <strong>feed images and carousels drove
-                nearly 4× higher engagement rate</strong> (weighted ER ~12.9% across measured posts). One format brings
-              new eyes; the other builds the community.</p>
-
-            <p>With the gold layer in place, both a lightweight BI tool such as Looker Studio and a custom
-              web/Streamlit dashboard can read strictly from <code>gold_social</code>, keeping raw history untouched and
-              every chart consistent on the exact same cohort of measured posts.</p>
+            <p>The daily run takes about a minute, some 30 minutes a month, far below the free GitHub Actions minutes. In
+              BigQuery, load jobs are free, the raw tables are far below the 10&nbsp;GB of free storage, and the views
+              read only a fraction of the free 1&nbsp;TB of queries a month. The views store no data of their own, so
+              there is nothing to pay for twice.</p>
 
             <footer class="article-foot">
               <a class="button button--ghost button--small" href="/#writing">← Back to all posts</a>
@@ -336,197 +242,113 @@ ORDER BY date DESC;</code></pre>
 
           <!-- ==================== CZECH ==================== -->
           <div class="article-content" data-lang="cs" lang="cs" hidden>
-            <p class="article-lead">Většina návodů na měření Instagramu končí u třiceti řádků Pythonu, které zavolají
-              Graph API. V praxi ale krátkodobý token vyprší za dvě hodiny, špatné ID vrací nicneříkající chybu
-              <code>(#100) nonexisting field</code>, zastaralá metrika <code>plays</code> rozbije statistiky videí a
-              předčasné osekání dat při ingestu nenávratně zahodí historii. Tady je návod, jak jsem postavil vlastní ELT
-              pipeline Instagram → BigQuery za 0 Kč — a jak ji poctivě propojit s GA4.
-            </p>
+            <p class="article-lead">Tahle pipeline každý den zkopíruje statistiky mého Instagramu do BigQuery: každý
+              příspěvek, Story, počet sledujících i složení publika. Postavil jsem ji, protože API vrací Stories jen
+              24 hodin, dokud jsou vidět, a u příspěvků jen průběžné součty. Bez denní kopie tak nevznikne žádná
+              historie, kterou by šlo analyzovat. Běží na GitHub Actions, nic nestojí a nepotřebuje server.</p>
 
             <ul class="stat-row">
               <li><strong>0 Kč</strong><span>měsíční provoz</span></li>
-              <li><strong>3 vrstvy</strong><span>raw → silver → gold</span></li>
-              <li><strong>1× / den</strong><span>append-only snapshoty</span></li>
+              <li><strong>~1 min</strong><span>trvá denní běh</span></li>
+              <li><strong>3 vrstvy</strong><span>raw, silver, gold</span></li>
             </ul>
 
-            <h2 id="cs-arch">1. Architektura</h2>
+            <h2 id="cs-run">Jak to běží</h2>
 
-            <p>Celý pipeline běží serverless na GitHub Actions — každé ráno stáhne nativní JSON odpovědi z Meta API do
-              BigQuery a automaticky udrží aktuální SQL views. Pro samotný ingest nepotřebuješ žádný běžící server.</p>
+            <p>Jednou denně spustí naplánovaná úloha v GitHub Actions dva skripty v Pythonu. První nahraje odpovědi z API
+              do BigQuery, druhý nad nimi znovu sestaví SQL views.</p>
 
             <figure class="flow"
-              aria-label="Pipeline: Meta Graph API, GitHub Actions Python ingest, BigQuery vrstvy raw/silver/gold, BI dashboardy">
+              aria-label="Pipeline: Meta Graph API, GitHub Actions se dvěma skripty v Pythonu, BigQuery ve třech vrstvách, Streamlit">
               <div class="flow-step flow-step--src">
                 <span class="flow-kicker">Zdroj</span>
                 <strong>Meta Graph API</strong>
-                <span class="flow-note">Media, Stories, Účet &amp; Demografie</span>
+                <span class="flow-note">Příspěvky, Stories, účet, publikum</span>
               </div>
               <div class="flow-group">
-                <span class="flow-group-label">GitHub Actions · Denní cron</span>
+                <span class="flow-group-label">GitHub Actions · denní cron</span>
                 <div class="flow-step flow-step--de">
-                  <span class="flow-kicker">Extract &amp; Load</span>
+                  <span class="flow-kicker">Extract &amp; load</span>
                   <strong>ingest_ig.py</strong>
-                  <span class="flow-note">Append-only nativní JSON</span>
+                  <span class="flow-note">Celý JSON, denně přidaný</span>
                 </div>
                 <div class="flow-step flow-step--ae">
                   <span class="flow-kicker">Transformace</span>
                   <strong>deploy_views.py</strong>
-                  <span class="flow-note">SQL UNNEST &amp; KPI views</span>
+                  <span class="flow-note">SQL views z gitu</span>
                 </div>
               </div>
               <div class="flow-step flow-step--da">
                 <span class="flow-kicker">Warehouse</span>
                 <strong>BigQuery</strong>
-                <span class="flow-note">raw_social · silver_social · gold_social</span>
+                <span class="flow-layers"><i>raw</i><i>silver</i><i>gold</i></span>
               </div>
               <div class="flow-step flow-step--ds">
-                <span class="flow-kicker">Reporting</span>
+                <span class="flow-kicker">Dashboard</span>
                 <strong>Streamlit</strong>
-                <span class="flow-note">Čte striktně z gold_social</span>
+                <span class="flow-note">Čte jen vrstvu gold</span>
               </div>
             </figure>
 
-            <p>Veškerá přihlašovací data jsou uložená výhradně v <strong>GitHub Actions Secrets</strong>
-              (<code>IG_ACCESS_TOKEN</code>, <code>IG_USER_ID</code>, <code>BQ_TABLE_ID</code>,
-              <code>BQ_STORIES_TABLE_ID</code> a <code>GCP_SA_KEY</code>). V kódu nejsou žádné klíče ani citlivá ID a
-              chybové logování před výpisem automaticky odstraňuje tokeny z URL.
-            </p>
-
-            <h2 id="cs-traps">2. Čtyři pasti Meta API z praxe</h2>
-
-            <ol>
-              <li><strong>Krátkodobý token vyprší za pár hodin:</strong> Token z Graph API Exploreru platí jen cca 1–2
-                hodiny. Pro automatizaci si v Meta Business Settings vytvoř <strong>System Usera</strong>, přiřaď mu
-                Facebook stránku i Instagram účet a vygeneruj token s <code>Expiration: Never</code> a oprávněními
-                <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code> a
-                <code>pages_read_engagement</code>.
-              </li>
-              <li><strong>Ne každé 17místné číslo je IG User ID:</strong> FB User ID i interní Asset ID z Business Suite
-                vrací na <code>/{id}/media</code> chybu <code>(#100) Tried accessing nonexisting field (media)</code>.
-                Skutečné ID Instagram Business účtu vrátí až
-                <code>GET /me/accounts?fields=id,name,instagram_business_account{id,username}</code> (nebo
-                <code>/me/assigned_instagram_accounts</code>).
-              </li>
-              <li><strong>Metrika <code>plays</code> je zastaralá:</strong> Pro Reels/VIDEO už Meta vyžaduje
-                <code>views</code> (plus <code>ig_reels_avg_watch_time</code> a
-                <code>ig_reels_video_view_total_time</code>).
-              </li>
-              <li><strong>Timestamp bez dvojtečky v offsetu:</strong> Meta posílá formát
-                <code>2026-09-14T16:37:25+0000</code>, který BigQuery load odmítne. Stačí převod na UTC
-                <code>YYYY-MM-DD HH:MM:SS</code>.
-              </li>
+            <ol class="flow-list flow-blocks">
+              <li><strong>Meta Graph API (zdroj)</strong>
+                <span><b>Co dává:</b> příspěvky s jejich statistikami, Stories, které jsou právě vidět, počet
+                  sledujících s denní řadou za 30 dní a publikum podle země, města, věku a pohlaví.</span>
+                <span><b>Proč:</b> je to jediná oficiální cesta, jak statistiky z Instagramu dostat automaticky.</span></li>
+              <li><strong>GitHub Actions (plánovač)</strong>
+                <span><b>Co dělá:</b> jednou denně spustí úlohu na čistém Ubuntu s Pythonem 3.11. Naplánovaná je na
+                  05:00 UTC, jenže GitHub pouští naplánované úlohy, až když má volnou kapacitu, takže obvykle běží
+                  kolem poledne. Pro denní snímek je to jedno. Spustit ji jde i ručně, třeba jen kvůli novému
+                  nasazení views.</span>
+                <span><b>Proč:</b> není potřeba udržovat žádný server, přístupové údaje jsou bezpečně uložené a po
+                  každém běhu zůstane log, do kterého se podívám, když něco selže.</span></li>
+              <li><strong>ingest_ig.py (extract a load)</strong>
+                <span><b>Co dělá:</b> zavolá API a celé JSON odpovědi uložené jako text přidá load jobem do tří raw
+                  tabulek (příspěvky, Stories, účet). Každý řádek nese datum snímku.</span>
+                <span><b>Proč:</b> load joby jsou zdarma, na rozdíl od streamovaného vkládání. Historii nejde stáhnout
+                  zpětně, a tak se ukládá celá odpověď, ne jen čísla, která dnes potřebuje dashboard. Použít později
+                  jiné pole pak znamená upravit SQL, ne stahovat znovu.</span></li>
+              <li><strong>deploy_views.py (transformace)</strong>
+                <span><b>Co dělá:</b> doplní do SQL souborů z repozitáře názvy projektu a datasetů, znovu vytvoří
+                  všechny views a nakonec pro kontrolu dotazem sáhne do vrstvy gold.</span>
+                <span><b>Proč:</b> transformace jsou v gitu vedle kódu a rozbitá view shodí celý běh, takže se to
+                  dozvím ještě ten den.</span></li>
+              <li><strong>BigQuery (warehouse, tři vrstvy)</strong>
+                <span><b>raw:</b> odpovědi z API přesně tak, jak přišly, jeden řádek na objekt a den. Data se jen
+                  přidávají, nikdy se nepřepisují.</span>
+                <span><b>silver:</b> views, které přes <code>UNNEST</code> rozbalí JSON do sloupců a u každého
+                  příspěvku vyberou poslední snímek.</span>
+                <span><b>gold:</b> reportové views: výkon příspěvků, denní přírůstky, historie účtu a publikum. Meta
+                  vrací součty od zveřejnění, takže denní přírůstek příspěvku je rozdíl dvou snímků.</span></li>
+              <li><strong>Streamlit (dashboard)</strong>
+                <span><b>Co dělá:</b> čte jen views z vrstvy gold a ukazuje příspěvky, růst a publikum.</span>
+                <span><b>Proč:</b> všechna čísla mají jeden zdroj, takže každý nástroj nad vrstvou gold ukáže totéž,
+                  a historie v raw zůstane nedotčená.</span></li>
             </ol>
 
-            <blockquote>
-              <p>Bonusová drobnost: příspěvky zveřejněné <em>před</em> přepnutím účtu na Business/Creator vracejí na
-                <code>/insights</code> kód <code>2108006</code>. Stačí chybu odchytit a uložit alespoň jejich veřejná
-                metadata (<code>like_count</code>, <code>comments_count</code>, popisek, datum), aby celý běh nespadl.
-              </p>
-            </blockquote>
-
-            <h2 id="cs-raw">3. Proč raw JSON + <code>UNNEST</code> poráží osekávání v Pythonu</h2>
-
-            <p>Místo výběru pár polí v Pythonu ukládá každý denní běh <strong>celou nativní odpověď z API</strong> do
-              tří raw tabulek v datasetu <code>raw_social</code>:</p>
+            <h2 id="cs-setup">Jak je to nastavené</h2>
 
             <ul>
-              <li><code>raw_ig_media_snapshots</code> — kompletní <code>/media</code> payload (včetně vnořeného
-                <code>children.data</code> u karuselů) i celý <code>/{media_id}/insights</code>
-              </li>
-              <li><code>raw_ig_stories_snapshots</code> — aktivní Stories a jejich metriky (klíčové, protože po 24
-                hodinách zmizí)</li>
-              <li><code>raw_ig_account_snapshots</code> — profil účtu (<code>followers_count</code>,
-                <code>follows_count</code>), 30denní denní řada a demografie followerů (<code>country</code>,
-                <code>city</code>, <code>age,gender</code>)
-              </li>
+              <li><strong>Token, který nevyprší.</strong> Token z Graph API Exploreru platí hodinu nebo dvě. Pro denní
+                úlohu si v Meta Business Settings vytvoř System Usera, přiřaď mu facebookovou stránku i instagramový
+                účet a vygeneruj token bez expirace s oprávněními <code>instagram_basic</code>,
+                <code>instagram_manage_insights</code>, <code>pages_show_list</code> a
+                <code>pages_read_engagement</code>.</li>
+              <li><strong>Správné ID účtu.</strong> Použij Instagram Business Account ID z
+                <code>/me/accounts?fields=instagram_business_account</code>. Jiná, na pohled stejná ID skončí
+                zavádějící chybou <code>(#100) nonexisting field</code>.</li>
+              <li><strong>Servisní účet v Google Cloudu</strong>, který smí nahrávat data a vytvářet views
+                v BigQuery.</li>
+              <li><strong>GitHub Secrets</strong> pro token, ID účtu, klíč servisního účtu a cílové tabulky. V repozitáři
+                není nic citlivého a chybové logy token nikdy nevypíšou.</li>
             </ul>
 
-            <p>Až ve vrstvě <code>silver_social</code> se JSON rozbaluje nativně přes
-              <code>UNNEST(JSON_QUERY_ARRAY(...))</code>. Když Meta zítra přidá novou metriku, objeví se automaticky bez
-              úpravy Pythonu:
-            </p>
+            <h2 id="cs-cost">Proč to nic nestojí</h2>
 
-            <pre><code>-- silver_social.vw_ig_media_insights_long
-CREATE OR REPLACE VIEW `your-gcp-project.silver_social.vw_ig_media_insights_long` AS
-SELECT
-  t.snapshot_date,
-  t.extracted_at,
-  t.media_id,
-  t.media_type,
-  JSON_VALUE(t.raw_media_json, '$.media_product_type') AS media_product_type,
-  JSON_VALUE(m, '$.name') AS metric_name,
-  JSON_VALUE(m, '$.period') AS metric_period,
-  SAFE_CAST(JSON_VALUE(m, '$.values[0].value') AS INT64) AS metric_value
-FROM `your-gcp-project.raw_social.raw_ig_media_snapshots` AS t,
-UNNEST(JSON_QUERY_ARRAY(t.raw_insights_json, '$.data')) AS m;</code></pre>
-
-            <h2 id="cs-snapshots">4. Denní snapshoty bez dvojího započítání</h2>
-
-            <p>Meta vrací metriky příspěvků s <code>period: "lifetime"</code> — tedy kumulativně od publikace doteď.
-              Režim <code>WRITE_APPEND</code> tak z jedné raw tabulky dává <strong>dva typy reportingu</strong>:</p>
-
-            <ul>
-              <li><strong>Aktuální výkon příspěvku:</strong> vždy deduplikuj na poslední snapshot přes
-                <code>QUALIFY ROW_NUMBER() OVER (PARTITION BY media_id ORDER BY extracted_at DESC) = 1</code>. Prostý
-                <code>SUM(views)</code> nad raw tabulkou by každý post sečetl tolikrát, kolik dní skript běžel.
-              </li>
-              <li><strong>Denní růst a životnost obsahu:</strong> porovnej po sobě jdoucí dny přes
-                <code>views - LAG(views) OVER (PARTITION BY media_id ORDER BY snapshot_date)</code>.
-              </li>
-            </ul>
-
-            <h2 id="cs-ga4">5. Jak data smysluplně propojit s GA4</h2>
-
-            <p>Když máš Instagram i GA4 BigQuery export ve stejném projektu, je fér říct na rovinu, co jde a co nejde:
-              konkrétního diváka z Instagramu <strong>nelze</strong> spárovat s konkrétním <code>user_pseudo_id</code> v
-              GA4. Skvěle ale funguje <strong>denní cross-channel pohled</strong> doplněný o UTM tagování
-              (<code>utm_source=instagram&amp;utm_medium=social</code>) v bio a Stories:</p>
-
-            <pre><code>-- Denní propojení: dosah Instagramu + návštěvnost z Instagramu v GA4
-WITH ig_daily AS (
-  SELECT
-    metric_date AS date,
-    reach AS ig_reach,
-    follower_count_delta AS ig_follower_delta
-  FROM `your-gcp-project.gold_social.rpt_ig_account_daily_30d`
-),
-ga4_daily AS (
-  SELECT
-    PARSE_DATE('%Y%m%d', event_date) AS date,
-    COUNT(DISTINCT CONCAT(
-      user_pseudo_id, '-',
-      CAST((SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS STRING)
-    )) AS ga4_ig_sessions
-  FROM `your-gcp-project.analytics_PROPERTY_ID.events_*`
-  WHERE event_name = 'session_start'
-    AND (
-      LOWER(traffic_source.source) LIKE '%instagram%'
-      OR LOWER((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_referrer')) LIKE '%instagram.com%'
-    )
-  GROUP BY 1
-)
-SELECT
-  COALESCE(ig.date, ga.date) AS date,
-  ig.ig_reach,
-  ig.ig_follower_delta,
-  COALESCE(ga.ga4_ig_sessions, 0) AS ga4_ig_sessions
-FROM ig_daily AS ig
-FULL OUTER JOIN ga4_daily AS ga
-  ON ig.date = ga.date
-ORDER BY date DESC;</code></pre>
-
-            <p>Už v jednoduchém grafu vedle sebe okamžitě vidíš, který obsah jen sbírá prázdný dosah a který doopravdy
-              přivádí lidi na web.</p>
-
-            <h2 id="cs-lessons">6. Co z dat vypadlo hned první den</h2>
-
-            <p>Hned první běh ukázal učebnicový kontrast: <strong>Reels přinesl víc než dvojnásobný průměrný
-                dosah</strong> než statické posty ve feedu, zatímco <strong>fotky a karusely držely téměř 4× vyšší
-                engagement rate</strong> (celkový vážený ER ~12,9 % na měřených postech). Jeden formát přivádí nové oči,
-              druhý buduje vztah s publikem.</p>
-
-            <p>Nad čistou 3. vrstvou <code>gold_social</code> pak mohou číst všechny nástroje stejně, ať už Looker
-              Studio, nebo vlastní Streamlit dashboard, bez duplicit a s konzistentními čísly.</p>
+            <p>Denní běh trvá zhruba minutu, za měsíc asi 30 minut, což je hluboko pod bezplatnými minutami GitHub Actions.
+              V BigQuery jsou load joby zdarma, raw tabulky mají hluboko pod 10&nbsp;GB úložiště zdarma a views
+              přečtou jen zlomek bezplatného 1&nbsp;TB dotazů měsíčně. Views samy žádná data neukládají, takže se
+              nic neplatí dvakrát.</p>
 
             <footer class="article-foot">
               <a class="button button--ghost button--small" href="/#writing">← Zpět na všechny články</a>
