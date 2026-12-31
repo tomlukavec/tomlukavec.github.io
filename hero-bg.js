@@ -1,7 +1,10 @@
 // Background field: data flowing the way an analytics engineer moves it.
-// On the left raw events blink in at random, in the middle they line up in
-// staging lanes, on the right they settle into the smooth lines of a mart
-// chart. The cursor (or a finger) bends the flow like a lens.
+// On the left raw events blink in at random, each coloured by its event type.
+// At the quality gate a few fail the tests (duplicates, broken rows), turn
+// red and drop out; the rest line up in staging lanes, one type per lane. On
+// the right neighbouring lanes are joined into a few marts, where GROUP BY
+// turns many small rows into fewer, larger ones that trace slow trend lines.
+// The cursor (or a finger) bends the flow like a lens.
 // GPU particles with soft trails (WebGL2); without WebGL the CSS gradient of
 // .field stays as a static background.
 (function () {
@@ -21,6 +24,7 @@
   var P = {
     bg: hex("#0a0a0c"),
     raw: hex("#8a90a0"),
+    bad: hex("#ff6b4a"),
     c1: hex("#3ee6ff"),
     c2: hex("#62b8f2"),
     c3: hex("#b27be0"),
@@ -75,6 +79,7 @@
     "uniform float uBundles;\n" +
     "uniform float uPass;\n" +
     "uniform vec3 uRaw;\n" +
+    "uniform vec3 uBad;\n" +
     "uniform vec3 uC1;\n" +
     "uniform vec3 uC2;\n" +
     "uniform vec3 uC3;\n" +
@@ -83,6 +88,10 @@
     "const float TAU = 6.28318530718;\n" +
     "void main(){\n" +
     "  float s0 = aSeed.x, s1 = aSeed.y, s2 = aSeed.z, s3 = aSeed.w;\n" +
+    // two more independent dice per event: does it fail a test, does it
+    // survive the aggregation
+    "  float h1 = fract(sin(dot(aSeed, vec4(12.9898, 78.233, 37.719, 4.581))) * 43758.5453);\n" +
+    "  float h2 = fract(sin(dot(aSeed, vec4(39.346, 11.135, 83.155, 27.927))) * 24634.6345);\n" +
     "  float t = uTime;\n" +
     "  float speed = mix(0.034, 0.056, s2);\n" +
     "  float p = fract(s0 + t * speed);\n" +
@@ -92,21 +101,31 @@
     "    + 0.030 * sin(TAU * (x * 1.6 + s1 * 3.0) + t * 0.35)\n" +
     "    + 0.014 * sin(TAU * (x * 4.1 + s2 * 5.0) - t * 0.55)\n" +
     "    + 0.004 * sin(t * 2.7 + s0 * 61.0);\n" +
-    // staging: tidy parallel lanes
+    // staging: tidy parallel lanes, the event type decides the lane
     "  float lane = floor(s1 * uLanes);\n" +
+    "  float type = mod(lane, 4.0);\n" +
     "  float yLane = 0.09 + (lane + 0.5) / uLanes * 0.82 + (s3 - 0.5) * 0.007;\n" +
-    // marts: lanes merge into a few smooth chart lines
+    // marts: neighbouring lanes (one of each type) join into a few marts that
+    // trace calm trend lines, slowly rising like a good KPI; inside a mart
+    // each type keeps its own thin strand
     "  float b = floor(lane / uLanes * uBundles);\n" +
     "  float base = 0.22 + b / max(uBundles - 1.0, 1.0) * 0.56;\n" +
     "  float yMart = base\n" +
-    "    + 0.055 * sin(TAU * (x * 1.05 + b * 0.37) + t * 0.22 + b * 1.7)\n" +
-    "    + 0.020 * sin(TAU * (x * 3.3 + b * 0.61) - t * 0.35)\n" +
-    "    + (s3 - 0.5) * 0.0045;\n" +
+    "    - 0.05 * (x - 0.64)\n" +
+    "    + 0.026 * sin(TAU * (x * 0.62 + b * 0.37) + t * 0.07 + b * 1.7)\n" +
+    "    + 0.007 * sin(TAU * (x * 2.1 + b * 0.61) - t * 0.12)\n" +
+    "    + (type - 1.5) * 0.0034\n" +
+    "    + (s3 - 0.5) * 0.0022;\n" +
     // scrolling moves the transformation to the left, like a pipeline running ahead
     "  float sh = uScroll * 0.10;\n" +
     "  float a1 = smoothstep(0.06 - sh, 0.31 - sh, x);\n" +
     "  float a2 = smoothstep(0.64 - sh, 0.90 - sh, x);\n" +
     "  float y = mix(mix(yRaw, yLane, a1), yMart, a2);\n" +
+    // the quality gate: about 6 % of events fail a test and fall out
+    "  float xv = 0.17 + 0.11 * s2 - sh;\n" +
+    "  float bad = step(h1, 0.06);\n" +
+    "  float past = max(0.0, x - xv);\n" +
+    "  y += bad * (past * 0.6 + past * past * 6.0);\n" +
     "  vec2 P = vec2(x, y) * uRes;\n" +
     // the cursor is a lens that pushes the flow aside
     "  vec2 d = P - uMouse;\n" +
@@ -114,19 +133,24 @@
     "  float R = 150.0;\n" +
     "  float lens = uMouseStr * max(0.0, 1.0 - dist / R);\n" +
     "  P += (dist > 0.001 ? d / dist : vec2(0.0)) * lens * lens * 70.0;\n" +
-    "  vec3 cOrg = a2 < 0.5 ? mix(uC1, uC2, a2 * 2.0) : mix(uC2, uC4, a2 * 2.0 - 1.0);\n" +
-    "  float hue = fract(s2 * 7.31 + s3 * 3.17);\n" +
-    "  vec3 cEvt = hue < 0.25 ? uC1 : hue < 0.5 ? uC2 : hue < 0.75 ? uC3 : uC4;\n" +
-    "  cEvt = mix(uRaw, cEvt, 0.55);\n" +
-    "  vec3 col = mix(cEvt, cOrg, a1);\n" +
+    // the colour is the event type: muted while raw, clean in staging, and
+    // still visible in the marts, where the joined types run side by side as
+    // strands of one cable
+    "  vec3 cType = type < 0.5 ? uC1 : type < 1.5 ? uC2 : type < 2.5 ? uC3 : uC4;\n" +
+    "  vec3 col = mix(mix(uRaw, cType, 0.55), cType, a1);\n" +
+    "  col = mix(col, vec3(1.0), a2 * 0.1);\n" +
     "  float blink = 0.30 + 0.70 * pow(0.5 + 0.5 * sin(t * (0.9 + 2.6 * s2) + s0 * 53.0), 6.0);\n" +
     "  float alpha = mix(0.95 * blink, 0.24, a1);\n" +
-    "  alpha = mix(alpha, 0.30, a2);\n" +
-    // a short white flash where an event passes validation
-    "  float xv = 0.17 + 0.11 * s2 - sh;\n" +
-    "  float flash = exp(-pow((x - xv) * 70.0, 2.0)) * step(0.82, s1);\n" +
+    // GROUP BY: in the marts a bit under half of the rows remain, a little larger
+    "  float keep = step(h2, 0.45);\n" +
+    "  alpha = mix(alpha, 0.27 * keep, a2);\n" +
+    // a white flash where an event passes a test, a red one where it fails
+    "  float gate = exp(-pow((x - xv) * 70.0, 2.0));\n" +
+    "  float flash = gate * step(0.86, h2) * (1.0 - bad);\n" +
     "  col = mix(col, vec3(1.0), flash * 0.8);\n" +
-    "  alpha += flash * 0.55 + lens * 0.35;\n" +
+    "  col = mix(col, uBad, bad * smoothstep(xv - 0.012, xv, x));\n" +
+    "  alpha *= 1.0 - bad * smoothstep(0.0, 0.075, past);\n" +
+    "  alpha += flash * 0.55 + bad * gate * 0.8 + lens * 0.35;\n" +
     "  col = mix(col, vec3(1.0), lens * 0.45);\n" +
     "  alpha *= smoothstep(-0.06, 0.02, x) * (1.0 - smoothstep(0.98, 1.06, x));\n" +
     // pass 0 draws the ordered flow into the trail buffer, pass 1 the raw
@@ -134,6 +158,7 @@
     "  float org = smoothstep(0.0, 0.55, a1);\n" +
     "  alpha *= uPass < 0.5 ? org : (1.0 - org) * 1.15;\n" +
     "  float size = mix(1.1, 2.3, s2 * s2 * s2) * (uPass < 0.5 ? 1.0 : 2.4);\n" +
+    "  size *= 1.0 + 0.35 * keep * a2 + 0.6 * bad * gate;\n" +
     "  gl_PointSize = size * uScale;\n" +
     "  gl_Position = vec4(P.x / uRes.x * 2.0 - 1.0, 1.0 - P.y / uRes.y * 2.0, 0.0, 1.0);\n" +
     "  vColor = vec4(col, alpha);\n" +
@@ -320,6 +345,7 @@
     gl.uniform1f(u.uBundles, BUNDLES);
     gl.uniform1f(u.uPass, pass);
     gl.uniform3fv(u.uRaw, P.raw);
+    gl.uniform3fv(u.uBad, P.bad);
     gl.uniform3fv(u.uC1, P.c1);
     gl.uniform3fv(u.uC2, P.c2);
     gl.uniform3fv(u.uC3, P.c3);

@@ -44,7 +44,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon/favicon.svg?v=4" />
   <link rel="apple-touch-icon" href="/assets/img/favicon/apple-touch-icon.png?v=4" />
 
-  <link rel="stylesheet" href="/styles.css?v=20261303" />
+  <link rel="stylesheet" href="/styles.css?v=20261319" />
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -61,9 +61,9 @@
     <div class="container nav-inner">
       <a class="brand" href="/" aria-label="Tomáš Lukavec, home">
         <span class="brand-mark" aria-hidden="true"><span class="brand-chip"><span class="brand-glyph glitch" data-text="TL">TL</span></span></span>
-        <span class="brand-text brand-sql">
-          <span class="brand-line"><span class="kw">SELECT</span> * <span class="kw">FROM</span></span>
-          <span class="brand-line"><span class="kw">UNNEST</span>([<span class="str">'projects'</span>])<span class="brand-cursor"></span></span>
+        <span class="brand-text brand-sql" data-page="projects">
+          <span class="brand-line"><span class="kw">SELECT</span> page, items</span>
+          <span class="brand-line"><span class="kw">FROM</span> site,<span class="brand-br"></span> <span class="u-unnest"><span class="kw">UNNEST</span>(<span class="u-src">pages</span>)</span><span class="brand-cursor"></span></span>
         </span>
       </a>
       <div class="nav-links">
@@ -81,7 +81,7 @@
       <a class="back-link rise" style="--i:0" href="/portfolio/"><span data-lang="en">← All projects</span><span data-lang="cs" lang="cs" hidden>← Všechny projekty</span></a>
       <h1 class="display page-title article-title rise" style="--i:1"><span data-lang="en">Custom License Plates: Czechia</span><span data-lang="cs" lang="cs" hidden>Značky na přání: Česko</span></h1>
       <span class="hairline rise" style="--i:2" aria-hidden="true"></span>
-      <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-08-23">23 August 2026</time><span class="sep">·</span>3 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno <time datetime="2026-08-23">23. srpna 2026</time><span class="sep">·</span>3 min čtení</span></p>
+      <p class="article-meta rise" style="--i:2"><span data-lang="en">Published <time datetime="2026-08-23">23 August 2026</time><span class="sep">·</span>5 min read</span><span data-lang="cs" lang="cs" hidden>Publikováno <time datetime="2026-08-23">23. srpna 2026</time><span class="sep">·</span>5 min čtení</span></p>
     </div>
   </header>
 
@@ -98,6 +98,16 @@
           </figure>
           <div class="article-content" data-lang="en">
             <p class="article-lead">In Vrchlabí, a small town under the Krkonoše mountains, a Škoda Rapid carries a Czech Sunday lunch on its bumper: <span class="nobr"><span class="plate">SVICK0VA</span>,</span> beef in cream sauce. Since 2016, anyone in Czechia can buy their own text for a license plate. I pulled every single one from open data and built a pipeline and a dashboard to find out what Czechs write on their cars. Spoiler: lots of Ferraris that aren’t Ferraris.</p>
+
+            <div class="article-summary">
+              <p class="article-summary-label">In short</p>
+              <ul>
+                <li><strong>What I look at:</strong> all 54,392 custom plates since 2016: what is written on them, which cars carry them, and where and when people get them.</li>
+                <li><strong>Why:</strong> a custom plate is one of the few places where people show in public what matters to them, and pay for it. So the data tells you about behaviour: what people wish for, how they get around the rules and when they go to the registry office. Monday and Wednesday alone take 57% of all reservations.</li>
+                <li><strong>Who could use it:</strong> the state can read demand and the workload of each office, a car dealer or an insurer can see who buys a plate and for which car.</li>
+                <li><strong>How:</strong> a pipeline that pulls the open data into BigQuery every morning, with a dashboard on top.</li>
+              </ul>
+            </div>
 
             <ul class="stat-row">
               <li><strong>54,392</strong><span>custom plates since 2016</span></li>
@@ -150,15 +160,17 @@
 
             <p>Almost 600 Ford Mustangs wear a custom plate, half as many again as Audi Q7s. But plenty of plates work for a living: buses in Uherský Brod run as <span class="plate">B0B0BUS0</span> to <span class="nobr"><span class="plate">B0B0BUS9</span>,</span> and the dealer plate <span class="plate">AUT0BLAU</span> has been through 28 cars.</p>
 
-            <h2 id="en-yours">Is yours still free?</h2>
+            <h2 id="en-yours">Is your custom plate still free?</h2>
 
-            <p>Type any text into the dashboard and it tells you whether it would pass and whether someone already has it. Then dig into the Hall of Fame, more word battles, a series detector and the offices where you get your plate fastest. The dashboard is in Czech, but the plates speak for themselves.</p>
+            <p>Think up your own plate text and check it in the dashboard, free and without signing up. It tells you whether the text passes the rules and whether someone already has it. Then dig into the Hall of Fame, more word battles, a series detector and the offices where you get your plate fastest. The dashboard is in Czech, but the plates speak for themselves.</p>
 
             <p class="article-cta">
-              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Check your plate <span class="button-arrow" aria-hidden="true">↗</span></a>
+              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Check your text for free <span class="button-arrow" aria-hidden="true">↗</span></a>
             </p>
 
             <h2 id="en-stack">How it is built</h2>
+
+            <p>Five blocks, the data flows from the source to the dashboard. Below the diagram: what each block does and why it is there.</p>
 
             <figure class="flow" aria-label="Pipeline: Transport Portal, Mage.ai and dbt on a VPS, BigQuery, Streamlit">
               <div class="flow-step flow-step--src">
@@ -171,12 +183,12 @@
                 <div class="flow-step flow-step--de">
                   <span class="flow-kicker">Orchestration</span>
                   <strong>Mage.ai</strong>
-                  <span class="flow-note">Daily trigger, extract and load</span>
+                  <span class="flow-note">Daily at 4:30 UTC, retries, row check</span>
                 </div>
                 <div class="flow-step flow-step--ae">
                   <span class="flow-kicker">Transform</span>
                   <strong>dbt</strong>
-                  <span class="flow-note">SQL models and tests</span>
+                  <span class="flow-note">Staging and marts in SQL</span>
                 </div>
               </div>
               <div class="flow-step flow-step--da">
@@ -187,17 +199,30 @@
               <div class="flow-step flow-step--ds">
                 <span class="flow-kicker">Dashboard</span>
                 <strong>Streamlit</strong>
-                <span class="flow-note">Streamlit Cloud, 6 h cache</span>
+                <span class="flow-note">6 h cache, snapshot fallback</span>
               </div>
             </figure>
 
-            <ul class="flow-list">
-              <li><strong>Orchestration (Mage.ai on a VPS):</strong> every morning a Mage trigger downloads the CSV, retries up to three times and refuses to overwrite the raw table if the row count drops by more than 10%.</li>
-              <li><strong>Warehouse (BigQuery):</strong> raw keeps the file as it came, staging types and cleans it, marts turns the history into one row per plate.</li>
-              <li><strong>Transform (dbt):</strong> SQL models with tests, versioned in git, running in the same Mage pipeline right after the load.</li>
-              <li><strong>Dashboard (Streamlit Cloud):</strong> reads BigQuery directly with a 6 hour cache and falls back to a snapshot if the warehouse is down.</li>
-              <li><strong>Why all this for 91k rows?</strong> It would fit in Excel. The point is a pipeline that refreshes itself, is tested and can be rerun any time. Details are in the <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README on GitHub</a>.</li>
-            </ul>
+            <ol class="flow-list flow-blocks">
+              <li><strong>Transport Portal (source)</strong>
+                <span><b>What it does:</b> publishes every custom plate in one CSV, about 10 MB in the cp1250 encoding, refreshed daily.</span>
+                <span><b>Why:</b> it is open data, so anyone can download it and check my numbers.</span></li>
+              <li><strong>Mage.ai on a VPS (orchestration)</strong>
+                <span><b>What it does:</b> every day at 4:30 UTC it downloads the CSV, cleans up the column names and loads the file into BigQuery. A failed download is retried up to three times. If the new file has more than 10% fewer rows than the last one, it stops and leaves the old data alone.</span>
+                <span><b>Why:</b> the pipeline has to run without me, and a broken file must never wipe out good data. Mage runs in Docker and restarts itself after a crash.</span></li>
+              <li><strong>dbt (transformation)</strong>
+                <span><b>What it does:</b> builds staging from raw and marts from staging, in plain SQL kept in git. It runs in the same Mage pipeline right after the load.</span>
+                <span><b>Why:</b> every step from the raw file to the final table can be read, has its history in git and can be rebuilt with one command.</span></li>
+              <li><strong>BigQuery (warehouse, three layers)</strong>
+                <span><b>raw:</b> the file exactly as it came, every value as text. If anything breaks further down, there is always a clean place to start again.</span>
+                <span><b>staging:</b> proper types. Czech dates become timestamps, empty strings and “nan” become NULL. One row is one plate on one car for one period, so the history stays, for example how many cars a plate has been through.</span>
+                <span><b>marts:</b> one row per plate in its latest state, because “how many plates exist” needs every plate exactly once. On top of that: digits read as letters (B055 → BOSS), a topic for each plate and fields such as the days from reservation to issue.</span></li>
+              <li><strong>Streamlit (dashboard)</strong>
+                <span><b>What it does:</b> reads all three layers straight from BigQuery and keeps them in a 6 hour cache. If BigQuery is down, it switches to a data snapshot stored in the repository.</span>
+                <span><b>Why:</b> Streamlit is plain Python, hosting it is free, and the dashboard stays up even when the warehouse does not.</span></li>
+            </ol>
+
+            <p><strong>Why all this for 91k rows?</strong> For a one-off look, Excel would do. I wanted data that refreshes itself every morning, checks itself before it overwrites anything and can be rebuilt from scratch at any time. Ten data quality checks, with evidence, are on the Data model and quality page of the dashboard, and the details are in the <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README on GitHub</a>.</p>
 
             <hr />
 
@@ -210,6 +235,16 @@
           </div>
           <div class="article-content" data-lang="cs" lang="cs" hidden>
             <p class="article-lead">Ve Vrchlabí pod Krkonošemi jezdí Škoda Rapid, která má na nárazníku nedělní oběd: <span class="nobr"><span class="plate">SVICK0VA</span>.</span> Od roku 2016 si u nás může kdokoli koupit vlastní text na SPZ. Stáhl jsem z otevřených dat úplně všechny a postavil nad nimi pipeline a dashboard, abych zjistil, co si Češi píšou na auta. Prozradím jen tolik: hodně Ferrari, která nejsou Ferrari.</p>
+
+            <div class="article-summary">
+              <p class="article-summary-label">Ve zkratce</p>
+              <ul>
+                <li><strong>Co zobrazuji:</strong> všech 54&nbsp;392 značek na přání od roku 2016: co je na nich napsané, na jakých autech jezdí, kde a kdy si je lidé vyřizují.</li>
+                <li><strong>Proč:</strong> značka na přání je jedno z mála míst, kde lidé veřejně ukazují, na čem jim záleží, a ještě si za to zaplatí. Data proto vypovídají o chování: co si lidé přejí, jak obcházejí pravidla a kdy chodí na úřad. Jen pondělí a středa drží 57&nbsp;% všech rezervací.</li>
+                <li><strong>Komu by to sloužilo:</strong> stát z nich vyčte poptávku a vytížení jednotlivých úřadů, prodejce aut nebo pojišťovna zase to, kdo si značku kupuje a k jakému autu.</li>
+                <li><strong>Jak:</strong> pipeline, která každé ráno stáhne otevřená data do BigQuery, a nad ní dashboard.</li>
+              </ul>
+            </div>
 
             <ul class="stat-row">
               <li><strong>54&nbsp;392</strong><span>značek na přání od roku 2016</span></li>
@@ -262,15 +297,17 @@
 
             <p>Fordů Mustang se značkou na přání je skoro 600, o polovinu víc než Audi Q7. Spousta značek ale vydělává: autobusy v Uherském Brodě jezdí jako <span class="plate">B0B0BUS0</span> až <span class="nobr"><span class="plate">B0B0BUS9</span>.</span> Předváděcí <span class="plate">AUT0BLAU</span> vystřídala 28 aut.</p>
 
-            <h2 id="cs-volna">Je ta vaše ještě volná?</h2>
+            <h2 id="cs-volna">Je vaše značka na přání ještě volná?</h2>
 
-            <p>Napište do dashboardu libovolný text a dozvíte se, jestli by prošel a jestli už ho někdo nemá. Pak projděte Síň slávy, další souboje slov, detektor sérií a úřady, kde se značka vyřídí nejrychleji.</p>
+            <p>Vymyslete si vlastní text na SPZ a ověřte si ho v dashboardu, zdarma a bez registrace. Dozvíte se, jestli projde pravidly a jestli ho už někdo nemá. Pak projděte Síň slávy, další souboje slov, detektor sérií a úřady, kde se značka vyřídí nejrychleji.</p>
 
             <p class="article-cta">
-              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Zkontrolovat svou značku <span class="button-arrow" aria-hidden="true">↗</span></a>
+              <a class="button button--small" href="https://spz-na-prani.streamlit.app/" target="_blank" rel="noopener">Ověřit svůj text zdarma <span class="button-arrow" aria-hidden="true">↗</span></a>
             </p>
 
             <h2 id="cs-stack">Jak je to postavené</h2>
+
+            <p>Pět bloků, data tečou od zdroje k dashboardu. Pod schématem je u každého bloku, co dělá a proč tam je.</p>
 
             <figure class="flow" aria-label="Pipeline: Portál dopravy, Mage.ai a dbt na VPS, BigQuery, Streamlit">
               <div class="flow-step flow-step--src">
@@ -283,12 +320,12 @@
                 <div class="flow-step flow-step--de">
                   <span class="flow-kicker">Orchestrace</span>
                   <strong>Mage.ai</strong>
-                  <span class="flow-note">Denní trigger, stažení a nahrání</span>
+                  <span class="flow-note">Denně 4:30 UTC, opakování, kontrola řádků</span>
                 </div>
                 <div class="flow-step flow-step--ae">
                   <span class="flow-kicker">Transformace</span>
                   <strong>dbt</strong>
-                  <span class="flow-note">SQL modely a testy</span>
+                  <span class="flow-note">Staging a marts v SQL</span>
                 </div>
               </div>
               <div class="flow-step flow-step--da">
@@ -299,17 +336,30 @@
               <div class="flow-step flow-step--ds">
                 <span class="flow-kicker">Dashboard</span>
                 <strong>Streamlit</strong>
-                <span class="flow-note">Streamlit Cloud, cache 6 h</span>
+                <span class="flow-note">Cache 6 h, záložní snímek</span>
               </div>
             </figure>
 
-            <ul class="flow-list">
-              <li><strong>Orchestrace (Mage.ai na VPS):</strong> každé ráno trigger stáhne CSV, při chybě to zkusí až třikrát a RAW tabulku nepřepíše, když počet řádků spadne o víc než 10&nbsp;%.</li>
-              <li><strong>Sklad dat (BigQuery):</strong> raw drží soubor tak, jak přišel, staging ho otypuje a vyčistí, marts z historie udělá jeden řádek na značku.</li>
-              <li><strong>Transformace (dbt):</strong> SQL modely s testy, verzované v gitu, běží ve stejné Mage pipeline hned po nahrání dat.</li>
-              <li><strong>Dashboard (Streamlit Cloud):</strong> čte BigQuery napřímo s 6hodinovou cache, a když je sklad nedostupný, přepne na uložený snímek.</li>
-              <li><strong>Proč tolik techniky na 91 tisíc řádků?</strong> Vešlo by se to do Excelu. Jde o pipeline, která se obnovuje sama, je otestovaná a dá se kdykoli spustit znovu. Detaily jsou v <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README na GitHubu</a>.</li>
-            </ul>
+            <ol class="flow-list flow-blocks">
+              <li><strong>Portál dopravy (zdroj)</strong>
+                <span><b>Co dělá:</b> zveřejňuje všechny značky na přání v jednom CSV, asi 10&nbsp;MB v kódování cp1250, obnovovaném každý den.</span>
+                <span><b>Proč:</b> jsou to otevřená data, takže si je může stáhnout kdokoli a moje čísla si ověřit.</span></li>
+              <li><strong>Mage.ai na VPS (orchestrace)</strong>
+                <span><b>Co dělá:</b> každý den ve 4:30 UTC stáhne CSV, srovná názvy sloupců a soubor nahraje do BigQuery. Když stažení selže, zkusí to až třikrát. Když má nový soubor o víc než 10&nbsp;% méně řádků než minule, zastaví se a stará data nechá být.</span>
+                <span><b>Proč:</b> pipeline musí běžet beze mě a vadný soubor nesmí smazat dobrá data. Mage běží v Dockeru a po pádu se sám restartuje.</span></li>
+              <li><strong>dbt (transformace)</strong>
+                <span><b>Co dělá:</b> z raw postaví staging a ze stagingu marts, v čistém SQL uloženém v gitu. Běží ve stejné Mage pipeline hned po nahrání.</span>
+                <span><b>Proč:</b> každý krok od surového souboru po finální tabulku jde přečíst, má historii v gitu a dá se jedním příkazem postavit znovu.</span></li>
+              <li><strong>BigQuery (sklad dat, tři vrstvy)</strong>
+                <span><b>raw:</b> soubor přesně tak, jak přišel, všechny hodnoty jako text. Když se dál něco pokazí, je vždycky odkud začít znovu.</span>
+                <span><b>staging:</b> správné typy. České datum se změní na timestamp, prázdné řetězce a „nan“ na NULL. Jeden řádek je jedna značka na jednom autě v jednom období, takže zůstává historie, třeba kolik aut značka vystřídala.</span>
+                <span><b>marts:</b> jeden řádek na značku v posledním stavu, protože na otázku „kolik značek existuje“ potřebuju každou právě jednou. Navíc čísla přečtená jako písmena (B055 → BOSS), téma každé značky a údaje jako počet dní od rezervace do vydání.</span></li>
+              <li><strong>Streamlit (dashboard)</strong>
+                <span><b>Co dělá:</b> čte všechny tři vrstvy přímo z BigQuery a drží je 6 hodin v cache. Když BigQuery nejde, přepne na snímek dat uložený v repozitáři.</span>
+                <span><b>Proč:</b> Streamlit je čistý Python, hosting je zdarma a dashboard běží, i když sklad zrovna ne.</span></li>
+            </ol>
+
+            <p><strong>Proč tolik techniky na 91 tisíc řádků?</strong> Na jednorázový pohled by stačil Excel. Chtěl jsem data, která se každé ráno obnoví sama, před přepsáním se zkontrolují a dají se kdykoli postavit od nuly. Deset kontrol datové kvality i s důkazy je na listu Datový model a kvalita v dashboardu, detaily jsou v <a href="https://github.com/tomlukavec/spz-na-prani" target="_blank" rel="noopener">README na GitHubu</a>.</p>
 
             <hr />
 
@@ -332,10 +382,10 @@
         <span class="hairline" aria-hidden="true"></span>
         <h2 class="display footer-title">Let’s connect</h2>
         <div class="footer-links">
-          <a class="contact-pill contact-pill--li" href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener">LinkedIn <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--gh" href="https://github.com/tomlukavec" target="_blank" rel="noopener">GitHub <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--ig" href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener">Instagram <span class="pill-arrow" aria-hidden="true">↗</span></a>
-          <a class="contact-pill contact-pill--mail js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com">Email <span class="pill-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-pill" href="https://www.linkedin.com/in/tomlukavec" target="_blank" rel="noopener"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a>
+          <a class="contact-pill" href="https://github.com/tomlukavec" target="_blank" rel="noopener"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+          <a class="contact-pill js-mail" href="#" data-u="tom.lukavec" data-d="icloud.com"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></g></svg>Email</a>
+          <a class="contact-pill" href="https://www.instagram.com/tom.lukavec" target="_blank" rel="noopener"><svg class="pill-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/></g><circle cx="17.6" cy="6.4" r="1.35" fill="currentColor"/></svg>Instagram</a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -345,7 +395,7 @@
     </div>
   </footer>
 
-  <script src="/hero-bg.js?v=20261303" defer></script>
-  <script src="/hero-canvas.js?v=20261303" defer></script>
+  <script src="/hero-bg.js?v=20261319" defer></script>
+  <script src="/hero-canvas.js?v=20261319" defer></script>
 </body>
 </html>

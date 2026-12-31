@@ -31,8 +31,11 @@
   // 2. Sticky header state + reading progress on articles
   var nav = document.querySelector(".site-nav");
   var progress = document.querySelector(".read-progress");
-  var brandStr = document.querySelector(".brand-sql .str");
-  var baseBrandStr = brandStr ? brandStr.textContent : "";
+  // the page the reader is on, for the brand menu: the page itself, or on
+  // the home page the blog or the contact once scrolled to them
+  var brandSql = document.querySelector(".brand-sql");
+  var basePage = brandSql ? brandSql.getAttribute("data-page") || "home" : "";
+  var currentPage = basePage;
   var writingSection = document.body.classList.contains("page-home")
     ? document.getElementById("writing")
     : null;
@@ -40,8 +43,8 @@
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
     if (nav) nav.classList.toggle("is-scrolled", y > 16);
-    if (brandStr) {
-      var target = baseBrandStr;
+    if (brandSql) {
+      var target = basePage;
       var nearBottom =
         y > 0 &&
         y + window.innerHeight >= document.documentElement.scrollHeight - 40;
@@ -51,12 +54,12 @@
           contactSection.getBoundingClientRect().top <=
             window.innerHeight * 0.65);
       if (inContact) {
-        target = "'contact'";
+        target = "contact";
       } else if (writingSection) {
         var rect = writingSection.getBoundingClientRect();
-        if (rect.top <= 160 && rect.bottom > 120) target = "'blog'";
+        if (rect.top <= 160 && rect.bottom > 120) target = "blog";
       }
-      if (brandStr.textContent !== target) brandStr.textContent = target;
+      currentPage = target;
     }
     if (progress) {
       var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -67,6 +70,202 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   onScroll();
+
+  // 2b. The brand query runs on hover. The table site has an array column
+  //     pages, each page with an array of subpages (articles, sections of
+  //     About, contact channels), and UNNEST(pages) drops the pages out of
+  //     it into result rows, each row keeping its own array, the same
+  //     pattern as FROM events, UNNEST(event_params) in GA4. As in the
+  //     BigQuery console, an array shows its values under each other within
+  //     its one row. The pages and every value link to their pages. With a
+  //     mouse on a wide screen it runs on hover; on phones and tablets a tap
+  //     on the logo runs it and the row home leads home.
+  (function () {
+    var brand = document.querySelector(".site-nav .brand");
+    var src = brand && brand.querySelector(".u-src");
+    if (!src || !window.matchMedia) return;
+    var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var wide = window.matchMedia("(min-width: 900px)");
+    var linkHref = {};
+    document.querySelectorAll(".nav-links .nav-link").forEach(function (a) {
+      linkHref[a.textContent.trim().toLowerCase()] = a.getAttribute("href");
+    });
+    var mail = document.querySelector("a.js-mail");
+    var mailHref = mail && /^mailto:/.test(mail.getAttribute("href")) ? mail.getAttribute("href") : "";
+    var pages = [
+      ["home", brand.getAttribute("href") || "/", []],
+      ["blog", linkHref.blog || "/#writing", [
+        ["instagram-bigquery-elt", "/instagram-bigquery-elt/"],
+        ["students-abroad", "/students-abroad/"],
+        ["hello-world", "/hello_world/"]
+      ]],
+      ["projects", linkHref.projects || "/portfolio/", [
+        ["custom-license-plates", "/spz-na-prani/"]
+      ]],
+      ["about", linkHref.about || "/about/", [
+        ["experience", "/about/#experience"],
+        ["tech-stack", "/about/#tech-stack"],
+        ["education", "/about/#education"]
+      ]],
+      ["contact", "#contact", [
+        ["linkedin", "https://www.linkedin.com/in/tomlukavec"],
+        ["github", "https://github.com/tomlukavec"]
+      ].concat(mailHref ? [["email", mailHref]] : [], [
+        ["instagram", "https://www.instagram.com/tom.lukavec"]
+      ])]
+    ];
+
+    var wrap = document.createElement("div");
+    wrap.className = "brand-wrap";
+    brand.parentNode.insertBefore(wrap, brand);
+    wrap.appendChild(brand);
+
+    // the article you are reading glows among the items
+    var path = location.pathname;
+    function link(cls, href, text) {
+      var ext = /^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "";
+      return '<a class="' + cls + '" tabindex="-1" href="' + href + '"' + ext + ">" + text + "</a>";
+    }
+    var panel = document.createElement("div");
+    panel.className = "unnest-result";
+    panel.setAttribute("aria-hidden", "true");
+    var html = '<span class="ur-bg"></span><div class="ur-head"><span>Row</span><span>page</span><span>items</span></div>';
+    pages.forEach(function (p, i) {
+      var items = p[2].map(function (it) {
+        return link("ua-s" + (it[1] === path ? " is-current" : ""), it[1], it[0]);
+      }).join("");
+      html += '<div class="ur-row"><span class="ur-n">' + (i + 1) + "</span>" +
+        link("ur-p", p[1], '<span class="ur-pv">' + p[0] + "</span>") +
+        '<span class="ur-items">' + items + "</span></div>";
+    });
+    html += '<div class="ur-foot">' + pages.length + " rows \u00b7 0 B processed</div>";
+    panel.innerHTML = html;
+    wrap.appendChild(panel);
+
+    var rows = Array.prototype.slice.call(panel.querySelectorAll(".ur-row"));
+    var vals = rows.map(function (r) { return r.querySelector(".ur-pv"); });
+    var n = vals.length;
+    var hideTimer = 0, glowTimer = 0;
+
+    // translate() from where a page sits in its row to the word pages in the query
+    function offset(v) {
+      var cur = getComputedStyle(v).transform;
+      v.style.transition = "none";
+      v.style.transform = "none";
+      var t = v.getBoundingClientRect();
+      var s = src.getBoundingClientRect();
+      v.style.transform = cur === "none" ? "" : cur;
+      return "translate(" + (s.left - t.left).toFixed(1) + "px," + (s.top - t.top).toFixed(1) + "px)";
+    }
+
+    function current() {
+      var known = pages.some(function (p) { return p[0] === currentPage; });
+      return known ? currentPage : basePage;
+    }
+
+    function open() {
+      clearTimeout(hideTimer);
+      if (wrap.classList.contains("is-unnested")) return;
+      var fresh = !wrap.classList.contains("is-open");
+      var cur = current();
+      rows.forEach(function (r, i) { r.classList.toggle("is-current", pages[i][0] === cur); });
+      wrap.classList.add("is-open");
+      openY = window.scrollY || window.pageYOffset || 0;
+      var starts = vals.map(function (v) { return fresh ? offset(v) : null; });
+      starts.forEach(function (s, i) {
+        if (!s) return;
+        vals[i].style.transform = s;
+        vals[i].style.opacity = "0";
+      });
+      void panel.offsetWidth;
+      wrap.classList.add("is-unnested");
+      if (!reduceMotion) {
+        clearTimeout(glowTimer);
+        wrap.classList.add("is-running");
+        glowTimer = setTimeout(function () { wrap.classList.remove("is-running"); }, 800);
+      }
+      vals.forEach(function (v, i) {
+        var d = i * 70 + "ms";
+        v.style.transition = reduceMotion
+          ? "none"
+          : "transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) " + d + ", opacity 0.2s ease " + d;
+        v.style.transform = "";
+        v.style.opacity = "";
+      });
+    }
+
+    function close() {
+      if (!wrap.classList.contains("is-unnested")) return;
+      clearTimeout(glowTimer);
+      wrap.classList.remove("is-unnested", "is-running");
+      var ends = vals.map(offset);
+      void panel.offsetWidth;
+      vals.forEach(function (v, i) {
+        v.style.transition = reduceMotion
+          ? "none"
+          : "transform 0.36s cubic-bezier(0.4, 0, 0.2, 1) " + (n - 1 - i) * 45 + "ms, opacity 0.2s ease 0.16s";
+        v.style.transform = ends[i];
+        v.style.opacity = "0";
+      });
+      hideTimer = setTimeout(function () {
+        wrap.classList.remove("is-open");
+        vals.forEach(function (v) {
+          v.style.transition = "none";
+          v.style.transform = "";
+          v.style.opacity = "";
+        });
+      }, reduceMotion ? 200 : 360 + n * 45 + 40);
+    }
+
+    panel.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("a")) close();
+    });
+
+    // hover with a mouse on a wide screen, a tap everywhere else
+    function hoverMode() {
+      return canHover.matches && wide.matches;
+    }
+    var tapMode = !hoverMode();
+    wrap.classList.toggle("is-tap", tapMode);
+    var openTimer = 0, closeTimer = 0, openY = 0, lastPointer = "";
+    wrap.addEventListener("pointerenter", function (e) {
+      if (tapMode || e.pointerType === "touch") return;
+      clearTimeout(closeTimer);
+      openTimer = setTimeout(open, 90);
+    });
+    wrap.addEventListener("pointerleave", function (e) {
+      if (tapMode || e.pointerType === "touch") return;
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(close, 180);
+    });
+    brand.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; });
+    brand.addEventListener("click", function (e) {
+      // Enter on the link (detail 0) still goes home
+      if (!e.detail || !(tapMode || lastPointer === "touch")) return;
+      e.preventDefault();
+      if (wrap.classList.contains("is-unnested")) close();
+      else open();
+    });
+    // a tap anywhere else, Escape or scrolling on closes it
+    document.addEventListener("pointerdown", function (e) {
+      if (wrap.classList.contains("is-unnested") && !wrap.contains(e.target)) close();
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY || window.pageYOffset || 0;
+      if (tapMode && Math.abs(y - openY) > 80) close();
+    }, { passive: true });
+    // phones fire resize when the address bar slides: close only when the mode changes
+    window.addEventListener("resize", function () {
+      var t = !hoverMode();
+      if (t === tapMode) return;
+      tapMode = t;
+      wrap.classList.toggle("is-tap", tapMode);
+      close();
+    });
+  })();
 
   // 3. "Contact" jumps to the links in the footer and makes them pulse
   var contact = document.getElementById("contact");

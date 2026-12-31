@@ -542,7 +542,7 @@ p {
   gap: 4px;
 }
 
-/* the brand reads as a query, valid BigQuery: SELECT * FROM UNNEST(['home']) */
+/* the brand reads as a query, valid BigQuery: SELECT page, items FROM site, UNNEST(pages) */
 .brand-sql {
   gap: 5px;
   font: 500 12.5px/1 var(--font-mono);
@@ -569,6 +569,257 @@ p {
   display: inline-block;
   margin-left: 2px;
   vertical-align: -1px;
+}
+
+/* on phones the FROM clause breaks before UNNEST, so the query fits next to
+   the menu */
+.brand-sql .brand-br {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .brand-sql .brand-br {
+    display: block;
+    height: 5px;
+  }
+}
+
+/* hovering the query runs it: the pages drop out of UNNEST(pages) into
+   result rows, each row keeping its own array of subpages, shown as the
+   BigQuery console shows an array: its values under each other within the
+   one row (hero-canvas.js builds the rows and moves the pages) */
+.brand-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.brand-wrap>.brand {
+  margin-right: 0;
+}
+
+/* UNNEST lights up while it runs */
+.brand-sql .u-unnest {
+  border-radius: 3px;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-wrap.is-running .brand-sql .u-unnest {
+  background: rgba(62, 230, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(62, 230, 255, 0.14), 0 0 14px rgba(62, 230, 255, 0.35);
+}
+
+.unnest-result {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50px;
+  z-index: 2;
+  isolation: isolate;
+  display: none;
+  padding: 10px 0 8px;
+  font: 500 12.5px/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* out of the layout until it opens, so it never widens a narrow page */
+.brand-wrap.is-open .unnest-result {
+  display: grid;
+}
+
+.brand-wrap.is-unnested .unnest-result {
+  pointer-events: auto;
+}
+
+/* keeps the hover alive on the way from the query down to the rows */
+.unnest-result::before {
+  content: "";
+  position: absolute;
+  inset: -18px 0 100% -50px;
+}
+
+.unnest-result .ur-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgba(247, 247, 245, 0.12);
+  border-radius: 8px;
+  background: #0d0e11;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 18px rgba(62, 230, 255, 0.06);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.unnest-result .ur-head,
+.unnest-result .ur-row {
+  display: grid;
+  grid-template-columns: 34px 86px max-content;
+  padding: 0 16px;
+}
+
+.unnest-result .ur-head {
+  align-items: center;
+}
+
+.unnest-result .ur-head {
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(247, 247, 245, 0.1);
+  color: var(--faint);
+  font-size: 10.5px;
+}
+
+.unnest-result .ur-row {
+  position: relative;
+  align-items: start;
+  min-height: 26px;
+  line-height: 26px;
+  transition: background-color 0.15s ease;
+}
+
+.unnest-result .ur-row+.ur-row {
+  box-shadow: inset 0 1px 0 rgba(247, 247, 245, 0.07);
+}
+
+.unnest-result .ur-row:hover {
+  background: rgba(62, 230, 255, 0.08);
+}
+
+.unnest-result a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.unnest-result .ur-n {
+  color: var(--faint);
+}
+
+.unnest-result .ur-p {
+  justify-self: start;
+  color: var(--neon-magenta);
+}
+
+/* pages in flight pass under the pointer: they must not count as a hover,
+   the link around them takes the clicks */
+.unnest-result .ur-pv {
+  display: inline-block;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* each row keeps its array, one value per line; every value links to its
+   subpage */
+.unnest-result .ur-items {
+  display: grid;
+  justify-items: start;
+  white-space: nowrap;
+}
+
+.unnest-result .ua-s {
+  color: var(--haze);
+}
+
+.unnest-result .ur-p:hover,
+.unnest-result .ua-s:hover {
+  color: var(--moon);
+}
+
+.unnest-result .ua-s.is-current {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 8px rgba(255, 63, 164, 0.45);
+}
+
+.unnest-result .ur-row.is-current::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--neon-magenta);
+}
+
+.unnest-result .ur-row.is-current .ur-p {
+  text-shadow: 0 0 8px rgba(255, 63, 164, 0.45);
+}
+
+.unnest-result .ur-foot {
+  margin-top: 6px;
+  padding: 8px 16px 0;
+  border-top: 1px solid rgba(247, 247, 245, 0.1);
+  color: var(--faint);
+  font-size: 10.5px;
+}
+
+/* the frame, row numbers, items and footer appear around the pages in flight */
+.unnest-result .ur-head,
+.unnest-result .ur-n,
+.unnest-result .ur-items,
+.unnest-result .ur-foot,
+.unnest-result .ur-row::before {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.brand-wrap.is-unnested .ur-bg {
+  opacity: 1;
+}
+
+.brand-wrap.is-unnested .ur-head,
+.brand-wrap.is-unnested .ur-n,
+.brand-wrap.is-unnested .ur-items,
+.brand-wrap.is-unnested .ur-foot,
+.brand-wrap.is-unnested .ur-row::before {
+  opacity: 1;
+  transition: opacity 0.25s ease 0.22s;
+}
+
+/* phones and tablets: a tap on the logo opens the panel */
+.brand-wrap.is-tap .unnest-result::before {
+  display: none;
+}
+
+.brand-wrap.is-tap .brand {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 899px) {
+  .unnest-result {
+    top: calc(100% + 10px);
+    left: 0;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+
+  .unnest-result .ur-head,
+  .unnest-result .ur-row {
+    grid-template-columns: 28px 72px max-content;
+    padding: 0 12px;
+  }
+
+  /* bigger rows for a finger */
+  .unnest-result .ur-row {
+    min-height: 30px;
+    line-height: 30px;
+  }
+
+  .unnest-result .ur-foot {
+    padding: 8px 12px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .unnest-result {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unnest-result *,
+  .unnest-result {
+    transition: none !important;
+  }
 }
 
 .brand-cursor {
@@ -1521,7 +1772,6 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
     min-height: calc(100svh - var(--nav-h));
     padding-block: 26px 22px;
   }
@@ -1531,10 +1781,30 @@ main {
     margin-block: 0;
   }
 
+  /* three groups, not six loose lines: the kicker on top, name, role and
+     intro together in the middle, the tech stack and icons together at the
+     foot */
+  .page-home .hero--home .hero-title-group {
+    margin-top: auto;
+  }
+
+  .page-home .hero--home .hero-intro {
+    margin-top: 22px;
+  }
+
+  .page-home .hero--home .hero-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 32px;
+  }
+
   .page-home .kicker {
     gap: 7px;
-    font-size: 10px;
-    letter-spacing: 0.24em;
+    font-size: 11px;
+    letter-spacing: 0.26em;
   }
 
   .page-home .kicker-dot {
@@ -1563,15 +1833,16 @@ main {
     line-height: 1.35;
   }
 
-  /* narrower, so the italic intro reads as a calm centred block of four lines */
+  /* the intro reads as a calm centred block of three lines, close to the
+     role it explains */
   .page-home .hero-intro {
-    max-width: min(22em, 78vw);
-    font-size: 13px;
-    line-height: 1.55;
+    max-width: min(20em, 84vw);
+    font-size: 16px;
+    line-height: 1.5;
   }
 
   .page-home .hero-facts .caps-label {
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   .page-home .hero-facts .hairline {
@@ -1580,7 +1851,7 @@ main {
   }
 
   .page-home .hero-stack {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .page-home .hero-contacts {
@@ -1588,17 +1859,70 @@ main {
   }
 
   .hero-social {
-    gap: 12px;
+    gap: 10px;
   }
 
   .hero-social .social {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 
   .hero-social .social svg {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
+  }
+
+  /* below the hero, one calmer scale: labels step back, card titles lead,
+     body text at a comfortable 15 to 16 px */
+  .page-home .section-label {
+    font-size: 12.5px;
+    letter-spacing: 0.28em;
+  }
+
+  .page-home .section-link,
+  .page-home .section-count {
+    font-size: 13px;
+  }
+
+  .page-home .project-meta {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .page-home .project-title {
+    font-size: 26px;
+  }
+
+  .page-home .project-desc {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .page-home .project-actions {
+    font-size: 15.5px;
+  }
+
+  .page-home .post-meta {
+    font-size: 11.5px;
+  }
+
+  .page-home .post-title {
+    font-size: 22px;
+  }
+
+  .page-home .post-excerpt {
+    font-size: 15px;
+  }
+
+  .page-home main .chip {
+    font-size: 12px;
+  }
+
+  /* a phone column is narrow: whole words read better than hyphen breaks */
+  .page-home .project-desc,
+  .page-home .post-excerpt {
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
 }
 
@@ -1607,6 +1931,12 @@ main {
   max-width: 760px;
   margin-inline: auto;
   padding: clamp(26px, 3.4vw, 44px) clamp(22px, 5vw, 56px);
+}
+
+/* the brand menu links to these headings; the card still rises into place
+   when the jump lands, so they get a little room under the sticky nav */
+.about-card h2[id] {
+  scroll-margin-top: 14px;
 }
 
 /* About: experience and education as ruled ledger rows, tools as a spec sheet */
@@ -1716,48 +2046,6 @@ main {
   color: var(--ink);
   font-size: 15.5px;
   line-height: 1.55;
-}
-
-.about-card .pull {
-  margin: 2em 0 1.9em;
-}
-
-.about-card .pull blockquote {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
-  font-style: normal;
-}
-
-.about-card .pull p {
-  position: relative;
-  margin: 0;
-  max-width: 24em;
-  font-family: var(--font-display);
-  font-size: clamp(1.32rem, 2.5vw, 1.68rem);
-  line-height: 1.32;
-  letter-spacing: -0.005em;
-  text-align: left;
-  -webkit-hyphens: manual;
-  hyphens: manual;
-}
-
-/* hanging quotes: the text stays on the column edge, the mark sits in the margin */
-.about-card .pull p::before {
-  content: "\201C";
-  position: absolute;
-  top: 0;
-  right: 100%;
-  margin-right: 0.08em;
-  color: var(--accent);
-}
-
-.about-card .pull p::after {
-  content: "\201D";
-  color: var(--accent);
 }
 
 /* narrower card: the role drops under the name instead of squeezing it */
@@ -2253,6 +2541,51 @@ main {
   margin-bottom: 0.55em;
 }
 
+/* the blocks of the diagram, one by one: what each does and why it is there */
+.prose .flow-blocks {
+  padding-left: 1.4em;
+}
+
+.prose .flow-blocks li {
+  margin-bottom: 1.1em;
+}
+
+.prose .flow-blocks li>span {
+  display: block;
+  margin-top: 0.3em;
+}
+
+.prose .flow-blocks b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* "In short" box under the lead: what the article looks at and why */
+.prose .article-summary {
+  margin: 1.5em 0;
+  padding: 18px 22px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.prose .article-summary-label {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font: 600 11.5px/1 var(--font-caps);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.prose .article-summary ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.prose .article-summary li {
+  margin-bottom: 0.65em;
+}
+
 @media (max-width: 760px) {
   .prose .flow {
     grid-template-columns: 1fr;
@@ -2269,6 +2602,10 @@ main {
 }
 
 @media (max-width: 480px) {
+  .prose .article-summary {
+    padding: 14px 16px 4px;
+  }
+
   .prose .stat-row {
     gap: 8px;
   }
@@ -2517,7 +2854,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 16px 10px 13px;
+  padding: 10px 17px 10px 14px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: rgba(30, 30, 29, 0.7);
@@ -2526,42 +2863,23 @@ main {
   transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s var(--ease-spring), color 0.2s ease;
 }
 
-.contact-pill::before {
-  content: "";
+/* the same monochrome marks as in the hero, quiet until hovered */
+.contact-pill .pill-icon {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pill, var(--neon-cyan));
-  box-shadow: 0 0 10px var(--pill, var(--neon-cyan));
-}
-
-.contact-pill .pill-arrow {
-  color: var(--faint);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--haze);
+  transition: color 0.2s ease;
 }
 
 .contact-pill:hover {
   transform: translateY(-2px);
-  border-color: var(--pill, var(--neon-cyan));
-  box-shadow: 0 0 0 1px var(--pill, var(--neon-cyan)), 0 0 22px -4px var(--pill, var(--neon-cyan));
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 22px -4px var(--neon-cyan);
 }
 
-.contact-pill--li {
-  --pill: var(--neon-cyan);
-}
-
-.contact-pill--gh {
-  --pill: var(--neon-cyan);
-}
-
-.contact-pill--ig {
-  --pill: var(--neon-magenta);
-}
-
-.contact-pill--mail {
-  --pill: var(--neon-cyan);
+.contact-pill:hover .pill-icon {
+  color: var(--moon);
 }
 
 /* highlight when the page jumps here from the Contact button */
@@ -2803,11 +3121,11 @@ main {
 
 @keyframes pill-pulse {
   0% {
-    box-shadow: 0 0 0 0 var(--pill, var(--neon-cyan));
+    box-shadow: 0 0 0 0 var(--neon-cyan);
   }
 
   40% {
-    box-shadow: 0 0 0 1px var(--pill, var(--neon-cyan)), 0 0 26px -2px var(--pill, var(--neon-cyan));
+    box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 26px -2px var(--neon-cyan);
   }
 
   100% {
