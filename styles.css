@@ -571,16 +571,11 @@ p {
   vertical-align: -1px;
 }
 
-/* on phones the FROM clause breaks before UNNEST, so the query fits next to
-   the menu */
-.brand-sql .brand-br {
-  display: none;
-}
-
+/* on phones the query keeps its two lines; the Blog link gives way instead
+   (the blog sits right under the home hero and in the logo menu) */
 @media (max-width: 520px) {
-  .brand-sql .brand-br {
-    display: block;
-    height: 5px;
+  .nav-link[href="/#writing"] {
+    display: none;
   }
 }
 
@@ -1773,7 +1768,7 @@ main {
     flex-direction: column;
     align-items: center;
     min-height: calc(100svh - var(--nav-h));
-    padding-block: 26px 22px;
+    padding-block: 40px 22px;
   }
 
   .page-home .hero--home .hero-inner>*,
@@ -2850,6 +2845,18 @@ main {
   gap: 10px;
 }
 
+/* phones: two pills per row instead of three and a stray one */
+@media (max-width: 560px) {
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-pill {
+    justify-content: center;
+  }
+}
+
 .contact-pill {
   display: inline-flex;
   align-items: center;
@@ -3219,7 +3226,7 @@ main {
     font-size: 10.5px;
   }
 
-  /* logo, query and three links share one row: keep them from touching */
+  /* logo, query and links share one row: keep them from touching */
   .nav-links {
     gap: 12px;
   }
@@ -3234,7 +3241,7 @@ main {
   }
 }
 
-/* small phones: the TL mark gives way, so the query and the three links still
+/* small phones: the TL mark gives way, so the query and the links still
    fit on one row without touching */
 @media (max-width: 370px) {
   .brand-mark {
